@@ -34,8 +34,26 @@ P(f"Depreciation rises from RMB12.9bn in 2025 to {bn(g('IS.da','2026E'))} in FY2
 CH("chart_09_margins.png", "Figure 15: Margins bottom in 2026E")
 H2("Profit, dividends and the balance sheet")
 P(f"Attributable profit is {bn(g('IS.npa','2026E'),2)} in FY26E, {bn(g('IS.npa','2027E'),2)} in 2027E and {bn(g('IS.npa','2028E'),2)} in 2028E. EPS is RMB{g('IS.eps','2026E'):.3f}, {g('IS.eps','2027E'):.3f} and {g('IS.eps','2028E'):.3f}, after the placement adds about 435m shares in 2027E. At 30% of PRC GAAP profit, DPS is RMB{g('IS.dps','2026E'):.3f}, {g('IS.dps','2027E'):.3f} and {g('IS.dps','2028E'):.3f}. ROE moves from {pc(g('IS.roe','2026E'))} to {pc(g('IS.roe','2028E'))}. Borrowings fall from RMB151.5bn at end-2025 to {bn(g('BS.borr','2028E'))} at end-2028E, and net gearing (company definition) falls from 63% to {pc(g('BS.gear','2028E'),0)}.")
+H2("Our estimates against consensus")
+def trio(k_o, k_c, k_x, fmt):
+    out = []
+    for i, y in enumerate(["2026E", "2027E", "2028E"]):
+        o = g(k_o, y) if k_o.startswith(("IS.", "BS.")) else M[k_o][i]
+        out += [fmt(o), fmt(CN[k_c][i]), pcs(CN[k_x][i], 0)]
+    return out
+TB("Our base case vs consensus (RMB m unless stated)", ["", "26E ours", "26E cons.", "diff", "27E ours", "27E cons.", "diff", "28E ours", "28E cons.", "diff"], [
+    ["Revenue"] + trio("IS.rev", "rev", "x_rev", f0), ["EBITDA"] + trio("IS.ebitda", "ebitda", "x_ebitda", f0), ["EBIT"] + trio("IS.ebit", "ebit", "x_ebit", f0),
+    ["Net finance / interest"] + trio("IS.nfin", "int", "x_int", f0), ["Profit before tax"] + trio("IS.pbt", "pbt", "x_pbt", f0),
+    ["Attributable profit"] + trio("IS.npa", "ni", "x_ni", f0), ["EPS (RMB)"] + trio("IS.eps", "eps", "x_eps", f3), ["DPS (RMB)"] + trio("IS.dps", "dps", "x_dps", f3),
+    ["Capex"] + trio("S.capex_base", "capex", "x_capex", f0), ["Net debt"] + trio("BS.nd", "nd", "x_nd", f0),
+    ["Number of EPS estimates", "", f0(CN["n"][0]), "", "", f0(CN["n"][1]), "", "", f0(CN["n"][2]), ""],
+], [19, 9, 9, 7, 9, 9, 7, 9, 9, 7], "Our estimates; consensus means from a LinqAlpha export supplied by the reader (26-Nov-2026), basis not stated, individual estimate dates not shown. Our net debt includes leases.", bold_rows=[5, 6], font=7)
+CH("chart_21_vs_consensus.png", f"Figure 16: Our EPS is {pc(-max(CN['x_eps']),0)} to {pc(-min(CN['x_eps']),0)} below consensus in every year")
+P(f"Consensus is above us on every line, and the gap starts with revenue. Consensus FY26 revenue of RMB{CN['rev'][0]/1000:.1f}bn implies a fourth quarter of RMB{CN['q4_rev']/1000:.1f}bn, against RMB{CN['q4_rev25']/1000:.1f}bn in Q4 2025 and an average of RMB7.1bn a quarter so far this year. Consensus net income of RMB{CN['ni'][0]:,}m implies RMB{CN['q4_ni_ifrs']:,.0f}m in the fourth quarter if the figure is on IFRS, or RMB{CN['q4_ni_prc']:,.0f}m on the PRC basis most A-share brokers use. That compares with a RMB42m loss in Q4 2025 and our RMB{CN['q4_ours']:,.0f}m. Consensus capex of RMB{CN['capex'][0]/1000:.1f}bn for 2026 compares with RMB5.6bn spent in the first half. The export does not date the individual estimates, but gaps this size suggest many were set before the 1H26 and 9M26 results.")
+P(f"The consensus lines also do not add up: EBITDA less D&A exceeds consensus EBIT by RMB{CN['c_chk'][0]/1000:.1f}-{CN['c_chk'][2]/1000:.1f}bn a year, because each line averages a different set of brokers. Consensus book value per share (RMB{CN['bps'][0]:.2f} for FY26) appears to include minority interests: total equity per share was RMB10.89 at 30 June 2026, against RMB9.18 for shareholders' equity alone. We therefore compare EPS and DPS, which every broker reports per share, and treat the other lines as indicative.")
+P(f"The medium-term gap is wider. Our 2027-28E EPS is {pc(-CN['x_eps'][1],0)} to {pc(-CN['x_eps'][2],0)} below consensus because we model lower realised wind prices (down 3% in 2027E and 2% in 2028E), wind hours below 2024-25 levels, and RMB18bn of capex a year, which adds less capacity than the street's RMB21-22bn. Lower capex also means less debt: our end-2028E net debt is RMB{g('BS.nd','2028E')/1000:.0f}bn against RMB{CN['nd'][2]/1000:.0f}bn for consensus. Consensus assumes a payout of about 30%, the same as ours. Our DPS gap ({pc(-CN['x_dps'][0],0)} to {pc(-CN['x_dps'][2],0)}) is wider than the EPS gap because we apply the payout to PRC GAAP profit, which runs a few percent below IFRS, and spread it over the post-placement share count.")
 H2("Estimate path and revision risk")
-P(f"The next print is FY26 results in late March 2027. Our FY26E implies a fourth-quarter attributable profit of about RMB{qn[7]:,.0f}m, against minus RMB42m in Q4 2025. October generation (plus 22.6% y/y) is the main support. A year-end impairment above our RMB500m or another large tax true-up would take FY26E toward RMB3.0-3.2bn. Over the next two to four quarters, we think revision risk leans down for 1H27 tariffs and up for volumes. Our 1H27 view is a wind tariff of about RMB440-450/MWh including VAT, down roughly 2-4% y/y.")
+P(f"The next print is FY26 results in late March 2027. Our FY26E implies a fourth-quarter attributable profit of about RMB{qn[7]:,.0f}m, against minus RMB42m in Q4 2025. October generation (plus 22.6% y/y) is the main support. A year-end impairment above our RMB500m or another large tax true-up would take FY26E toward RMB3.0-3.2bn. Against consensus, revision risk leans down on every line: we expect FY26 consensus net income to move toward RMB3.5bn once brokers update for the nine-month results, and FY27-28 to fall 15-20%. Against our own numbers, it leans down for 1H27 tariffs and up for volumes. Our 1H27 view is a wind tariff of about RMB440-450/MWh including VAT, down roughly 2-4% y/y.")
 eps = M["SENS.eps"]
 TB("2027E EPS sensitivity (RMB): change in wind hours (rows) and wind revenue per MWh (columns)", ["Wind hours vs base"] + [pcs(v, 0) for v in eps[0][1:]],
    [[f"{int(r[0]):+d}"] + [f3(v) for v in r[1:]] for r in eps[1:]], [24, 15, 15, 15, 15, 15], "Our estimates (Sensitivity tab). Base 2027E EPS in the centre.")
@@ -68,7 +86,7 @@ sc_rows = [
     ["Weighted value (HK$)", f2(S['1']['Weighted value per H share']), f2(S['2']['Weighted value per H share']), f2(S['3']['Weighted value per H share'])],
 ]
 TB("Scenario drivers and outputs", ["", "Base", "Bull", "Bear"], sc_rows, [46, 18, 18, 18], "Our estimates (Scenarios tab, model run with each case).", bold_rows=[17])
-CH("chart_17_scenarios.png", "Figure 16: Attributable profit under the three cases")
+CH("chart_17_scenarios.png", "Figure 17: Attributable profit under the three cases")
 P(f"In the bull case wind hours return to about the 2025 level, realised wind prices stop falling after 2027, the government pays down RMB3bn of subsidy arrears a year, and the payout rises to 40% once capex is higher but self-funded. 2028E profit is {bn(S['2']['Attributable profit 2028E'])} and the yield on 2027E dividends at today's price is {pc(S['2']['Gross yield on 2027E DPS at current price'])}, above CLP's 4.0%. Only in this case would Longyuan's yield compete with the defensive names in our screen.")
 P(f"The bear case is built line by line: wind hours stay at 1,880 (below 2026E), realised wind prices fall 5% in 2027E and 4% in 2028E, impairments run at RMB1bn a year, and receivables keep building. Attributable profit drops to {bn(S['3']['Attributable profit 2027E'])} in 2027E, ROE to {pc(S['3']['ROE 2028E'])} and net debt to EBITDA stays near {xx(S['3']['Net debt / EBITDA 2028E'])}. Our Gordon P/B value falls to HK${S['3']['P/B-ROE value per H share']:.2f} and the DCF equity value is negative. Distressed peers trade at 0.22-0.33x book, which suggests the market would find a level around HK$2.4-3.6 before those values.")
 PB()
@@ -89,7 +107,7 @@ TB("Valuation summary (HK$ per H share)", ["Method", "Value", "Weight", "Basis"]
 ], [26, 10, 9, 55], "Our estimates (Valuation tab).", align=["l", "r", "r", "l"], bold_rows=[5])
 H2("P/B and ROE")
 P(f"Our cost of equity is {pc(coe)}: a {pc(M['I.rf'])} risk-free rate (we use HKD and USD long rates because H-share buyers price off them), a beta of {M['I.beta']:.2f} and a {pc(M['I.erp'])} equity risk premium. All three are assumptions and the grid below shows how much they matter. With sustainable ROE of {pc(M['V.v_roes'])} (the average of 2027E and 2028E) and 2% long-run growth, the justified P/B is {xx(M['V.v_pbfair'],2)}. Applied to end-2027E book value of RMB{M['V.v_bv27']:.2f}, that gives RMB{M['V.v_pb_rmb']:.2f}, or HK${M['V.v_pb_hkd']:.2f}. Each percentage point of ROE is worth about HK$1.6 per share, and each point of cost of equity HK$0.7 to HK$1.0.")
-CH("chart_19_pb_roe_sensitivity.png", "Figure 17: P/B-ROE value by cost of equity and sustainable ROE")
+CH("chart_19_pb_roe_sensitivity.png", "Figure 18: P/B-ROE value by cost of equity and sustainable ROE")
 H2("Discounted cash flow")
 dn = M["V.d_nopat_row"]; dd = M["V.d_da_row"]; dc = M["V.d_capex_row"]; dw = M["V.d_wc_row"]; df = M["V.d_fcff_row"]
 TB("FCFF and equity bridge (RMB m)", ["", "2027E", "2028E", "2029E", "2030E"], [
@@ -101,10 +119,10 @@ TB("FCFF and equity bridge (RMB m)", ["", "2027E", "2028E", "2029E", "2030E"], [
     ["Per share (RMB / HK$)", f"{M['V.d_rmb']:.2f} / {M['V.d_hkd']:.2f}", "", "", ""],
 ], [40, 15, 15, 15, 15], "Our estimates. WACC uses a 60% debt weight, 2.15% pre-tax cost of debt and 23% tax.", bold_rows=[4, 11])
 P(f"WACC is {pc(M['V.d_wacc'],2)}, low because 60% of the capital is debt costing about 2.15% before tax. The terminal value is {pc(M['V.d_tvpct'],0)} of enterprise value, and the equity is only about a fifth of enterprise value, so small changes in WACC or terminal growth swing the result a long way: from HK$2.09 to HK$9.90 for plus or minus 0.5 percentage points of WACC, so we hold the DCF to 30% of the weight.")
-CH("chart_18_dcf_sensitivity.png", "Figure 18: DCF value per H share by WACC and terminal growth")
+CH("chart_18_dcf_sensitivity.png", "Figure 19: DCF value per H share by WACC and terminal growth")
 H2("Peer multiples and the yield check")
 P(f"The median HK-listed China renewable and IPP trades at {xx(M['V.p_pbm'],2)} latest book and {xx(M['V.p_pem'])} LTM earnings. On Longyuan's end-2026E book that gives HK${M['V.p_pb_hkd']:.2f}, and on FY26E EPS HK${M['V.p_pe_hkd']:.2f}. The P/E value is lower because, in our view, Longyuan's 2026 earnings are further below trend than most peers' LTM earnings. For an income buyer who wants a 5% gross yield, the 2027E dividend of RMB{M['V.y_dps']:.3f} supports only HK${M['V.y_hkd']:.2f}, well below the share price, so today's price rests on recovery and book value.")
-CH("chart_20_football_field.png", "Figure 19: Most methods cluster around the current price")
+CH("chart_20_football_field.png", "Figure 20: Most methods cluster around the current price")
 H2("Target and rating")
 P(f"The weighted value is HK${M['V.pt_raw']:.2f}, which we round to a 12-month target of HK${pt:.2f}. That implies {xx(M['V.pt_pb'],2)} end-2026E book and {xx(M['V.pt_pe'])} 2027E earnings. With a {pc(M['V.pt_yld'])} prospective yield, the expected total return is {pc(tsr)}, inside our Hold band. The rating would move to Buy if the price fell below about HK${buy_below:.2f} with the target unchanged, or if a higher payout or a firmer tariff outlook lifted the target above about HK$5.90.")
 PB()
@@ -113,7 +131,7 @@ PB()
 # COMPS
 # =====================================================================
 H1("Comparable companies")
-P("The peer group covers the listed Chinese power companies an investor in Longyuan would weigh against it, plus the two large Hong Kong utilities as a benchmark for defensive income. P/E and yields use reported FY25 figures and each company's last two reported halves for LTM; we had no consensus forecasts, so there are no NTM multiples. Book values exclude perpetual securities where companies book them inside shareholders' equity.")
+P("The peer group covers the listed Chinese power companies an investor in Longyuan would weigh against it, plus the two large Hong Kong utilities as a benchmark for defensive income. P/E and yields use reported FY25 figures and each company's last two reported halves for LTM; consensus covers Longyuan only in this report, so peer multiples stay on reported figures. Book values exclude perpetual securities where companies book them inside shareholders' equity.")
 crow = []
 for r in M["COMPS"]:
     crow.append([r[0], r[1], f"{r[3]:.3f}" if r[3] < 10 else f"{r[3]:.2f}", fmt_or(r[15], xx), fmt_or(r[16], xx), fmt_or(r[17], pc), fmt_or(r[18], lambda v: pc(v, 0)),
@@ -123,7 +141,7 @@ for s in stats:
     crow.append(["China renewables & IPPs (HK): " + s[0].lower(), "", "", fmt_or(s[15], xx), fmt_or(s[16], xx), fmt_or(s[17], pc), fmt_or(s[18], lambda v: pc(v, 0)), fmt_or(s[19], pcs), fmt_or(s[20], lambda v: xx(v, 2)), ""])
 TB("Comparable companies (prices 26-Nov-2026)", ["Company", "Ticker", "Price", "P/E FY25", "P/E LTM", "Yield", "Payout", "1H26 EPS y/y", "P/B", "Gearing"], crow,
    [24, 10, 7, 8, 8, 7, 7, 9, 7, 8], "IBKR (A-shares delayed); FY25 results and 1H26 interim announcements on HKEXnews; Yangtze, Three Gorges Renewables and CNNP from secondary summaries. Gearing definitions differ: ND/(ND+E) for most; liabilities/assets for Huaneng and Concord; Power Assets is net cash. 'n.m.' = negative LTM EPS.", font=7)
-CH("chart_15_peer_pb.png", "Figure 20: Price to book across the peer group")
+CH("chart_15_peer_pb.png", "Figure 21: Price to book across the peer group")
 P("Renewable pure plays are cheapest on book (Datang Renewable 0.26x, Concord 0.22x, Jingneng 0.33x, Xinyi Energy 0.40x) because their profits are falling fastest. We think the market also doubts their book values after recent impairments. The thermal-heavy IPPs trade higher (CR Power 0.84x, Huaneng 1.20x); lower coal costs lifted their 2025 profits, and Huaneng's attributable profit rose 43% that year. The defensive group trades at 1.2-1.8x book and 15-23x earnings for yields of 3-4%, which is what investors pay for earnings that are still growing. Longyuan, at 0.49x book and 10.3x LTM earnings, is priced between the renewable pure plays and the IPPs. That matches its position: a stronger balance sheet and better sites than the small renewables, without the thermal cash flows of the IPPs.")
 P(f"Longyuan's A shares trade at RMB{M['I.px_a']:.2f}, {pc(ah,0)} above the H shares after currency conversion. The gap is wide even by A/H standards, and it explains why the company is raising equity in Shenzhen: RMB5bn at the H-share price would take about 1.1bn new shares, against about 435m at our assumed A-share issue price. For an H-share buyer, the discount is a source of potential return only if something forces the gap to close, such as a buyback, a privatisation of the H shares or Southbound buying. We have no evidence of any of these and do not include them in our target.")
 PB()
@@ -175,9 +193,10 @@ TB("Monitoring list", ["Metric", "Threshold", "Source", "Window", "If crossed", 
     ["Payout ratio for FY26", "Above 30% of PRC GAAP profit", "FY26 results announcement", "Late Mar 2027", "Review yield case; possible upgrade", "Income case unchanged"],
     ["Placement issue price", "Below RMB9.3 (end-2026E book per share)", "Issuance announcement", "By Aug 2027", "Placement dilutes book; lower target", "Book accretion holds"],
     ["Net debt / EBITDA", "Above 7.0x at FY26", "FY26 annual report", "Late Mar 2027", "Re-underwrite balance sheet; bear case weight up", "Keep base"],
+    ["Consensus FY26 EPS", "RMB0.43 or below (within 4% of ours)", "Consensus provider (LinqAlpha export or similar)", "Dec 2026 to Mar 2027", "Revisions largely done; review Buy trigger", "Expect cuts at FY26 results; stay Hold"],
 ], [20, 16, 18, 13, 18, 15], "Our judgement.", align=["l"] * 6, font=7)
 TB("Falsifiable claims", ["Claim", "Evidence today", "Test metric", "Falsifier", "Time to knowable"], [
-    ["FY26 attributable profit is RMB3.3-3.6bn, with a profitable fourth quarter", "9M26 RMB3.0bn; October generation +22.6%", "FY26 IFRS attributable profit", "FY26 below RMB3.0bn (Q4 loss again)", "Late Mar 2027"],
+    ["FY26 attributable profit is RMB3.3-3.6bn, with a profitable fourth quarter, and consensus (RMB4.08bn) falls toward it", "9M26 RMB3.0bn; October generation +22.6%; consensus needs a RMB1.1bn+ Q4", "FY26 IFRS attributable profit", "FY26 below RMB3.0bn (Q4 loss again)", "Late Mar 2027"],
     ["Wind price erosion slows to about 3% in 2027", "-13% in 2025, -3.3% in 9M26", "1H27 wind tariff incl. VAT", "Below RMB435/MWh", "Late Aug 2027"],
     ["Capex stays near RMB15-18bn and free cash flow after interest is positive", "1H26 capex -53%; 2026 additions behind plan", "FY26 capex and operating cash flow less interest paid", "FY26 capex above RMB20bn", "Late Mar 2027"],
     ["The placement adds to book value per share", "A share at RMB13.54; floor 80% of 20-day average", "Issue price vs book value per share", "Issue below RMB9.3", "By Aug 2027"],
@@ -245,12 +264,13 @@ src = [
     ["Three Gorges Renewables 1H26 (secondary summary)", "Sep-2026", "https://m.gelonghui.com/news/5305891"],
     ["CNNP FY25 (secondary summary)", "Apr-2026", "https://paper.cnstock.com/html/2026-04/30/content_2211649.htm"],
     ["Longyuan 3Q26 PRC GAAP figures and broker forecast (press)", "29-Oct-2026", "http://stock.10jqka.com.cn/20261029/c681255829.shtml"],
+    ["Longyuan consensus estimates (LinqAlpha export supplied by the reader)", "26-Nov-2026", "CSV export; broker means, 14 EPS estimates for FY26-27, 13 for FY28, 2 for FY29-30"],
     ["Prices and 52-week ranges", "26-Nov-2026", "Interactive Brokers market data"],
     ["FX (ECB reference rate)", "25-Nov-2026", "https://api.frankfurter.app/latest?from=HKD&to=CNY"],
 ]
 TB("Documents and data", ["Source", "Date", "Location"], src, [38, 16, 46], "Peer rows link to the 1H26 interim announcement; the FY25 results announcement for each is on HKEXnews under the same stock code.", align=["l", "l", "l"], font=7)
 H1("Appendix C: Method and disclosures")
-P("Evidence labels. 'Reported' figures come from company filings. Statements of plans, quotas and market positions are the company's own ('management statement'). Forecasts, valuations and derived ratios are our estimates from the model. Inputs chosen without direct evidence (cost of equity components, long-run growth, impairment run-rate, placement price) are marked as assumptions in the model, with sensitivities.")
-P("Definitions. LTM EPS is FY2025 EPS less 1H2025 plus 1H2026, per company. Yields are gross, on FY2025 dividends per share, converted to the trading currency at the ECB rate. Model-basis hours are generation divided by average consolidated capacity. EBITDA adds back depreciation, amortisation and non-current asset impairment. Net debt includes lease liabilities.")
+P("Evidence labels. 'Reported' figures come from company filings. Statements of plans, quotas and market positions are the company's own ('management statement'). Forecasts, valuations and derived ratios are our estimates from the model. Consensus figures are the mean of the brokers in the reader-supplied LinqAlpha export, with the estimate count shown wherever they appear. Inputs chosen without direct evidence (cost of equity components, long-run growth, impairment run-rate, placement price) are marked as assumptions in the model, with sensitivities.")
+P("Definitions. LTM EPS is FY2025 EPS less 1H2025 plus 1H2026, per company. Yields are gross, on FY2025 dividends per share, converted to the trading currency at the ECB rate. NTM (next twelve months) figures time-weight FY2026 and FY2027 from the price date: 35/365 of FY2026 plus 330/365 of FY2027. Model-basis hours are generation divided by average consolidated capacity. EBITDA adds back depreciation, amortisation and non-current asset impairment. Net debt includes lease liabilities.")
 P("Rating definitions. Buy: expected total return above 15% over 12 months. Hold: between minus 10% and plus 15%. Sell: below minus 10%. Expected total return is the gap to the target plus the prospective gross dividend yield.")
 P("This report was prepared by Claude, an AI model, at the request of the reader, from public filings and market data available on 26 November 2026. It is research for the reader's own review and is not investment advice, a solicitation, or a publication of a licensed research provider. The author holds no position. Figures can contain errors; check load-bearing numbers against the filings before acting.")

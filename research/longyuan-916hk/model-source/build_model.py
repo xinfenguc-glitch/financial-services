@@ -8,6 +8,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.comments import Comment
 from openpyxl.utils import get_column_letter
 from comps_data import peers, HKD_CNY
+from consensus_data import CONS, SOURCE as CONS_SRC
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "Longyuan_916HK_Earnings_Model.xlsx"
 SWITCH = int(sys.argv[2]) if len(sys.argv) > 2 else 1
@@ -81,7 +82,8 @@ def section(ws, row, text):
 
 def put(ws, row, key, label, unit, vals, fmt=F_M, font=None, bold=False, src=None, line=False):
     """vals: dict col->value or formula. font picks per-cell: inputs blue, formulas black, cross-sheet green."""
-    R[key] = row
+    assert key not in R or R.get("_sheet_" + key) == ws.title and R[key] == row, f"duplicate registry key {key}"
+    R[key] = row; R["_sheet_" + key] = ws.title
     ws.cell(row=row, column=1, value=label).font = BOLD if bold else BLACK
     ws.cell(row=row, column=2, value=unit).font = GREY
     for col, v in vals.items():
@@ -222,7 +224,7 @@ put(wi, r, "adm_g", "Administration expenses, y/y", "%", dict(zip(PROJ, [0.024, 
 put(wi, r, "oox_pct", "Other operating expenses, % of revenue", "%", dict(zip(PROJ, [0.062, 0.060, 0.060, 0.060, 0.060])), fmt=F_PCT, src="FY25 5.9%; 1H26 4.3% (seasonally low)."); r += 1
 put(wi, r, "da_rate", "D&A rate on average net fixed assets", "%", dict(zip(PROJ, [0.068, 0.068, 0.068, 0.068, 0.068])), fmt=F_PCT, src="FY25 6.6%; 1H26 annualised 6.8%."); r += 1
 put(wi, r, "fin_rate", "Net finance cost / opening borrowings", "%", dict(zip(PROJ, [0.0218, 0.0210, 0.0205, 0.0205, 0.0205])), fmt=F_PCT, src="FY25 2.40%; 9M26 annualised 2.18%. LPR cuts and refinancing."); r += 1
-put(wi, r, "assoc", "Share of associates and JVs", "RMB m", dict(zip(PROJ, [90, 120, 120, 120, 120])), src="9M26 62; FY25 143."); r += 1
+put(wi, r, "assoc_in", "Share of associates and JVs", "RMB m", dict(zip(PROJ, [90, 120, 120, 120, 120])), src="9M26 62; FY25 143."); r += 1
 put(wi, r, "tax", "Effective tax rate", "%", dict(zip(PROJ, [0.23, 0.23, 0.23, 0.23, 0.23])), fmt=F_PCT, src="FY25 22.7%; 9M26 22.3%; Q4 true-ups push full year higher."); r += 1
 put(wi, r, "nci_pct", "Non-controlling interests, % of profit", "%", dict(zip(PROJ, [0.15, 0.15, 0.15, 0.15, 0.15])), fmt=F_PCT, src="FY25 17.5%; 9M26 14.2%."); r += 1
 put(wi, r, "prc_ratio", "PRC GAAP / IFRS attributable profit", "x", dict(zip(PROJ, [0.95, 0.97, 0.97, 0.97, 0.97])), fmt='0.00', src="FY25 4,526/4,638 = 0.976; 9M26 2,817/3,007 = 0.937. Dividend is set on PRC GAAP."); r += 1
@@ -310,7 +312,7 @@ r += 1
 put(ws, r, "finc", "Finance income", "RMB m", {"C": 240.717, "D": 146.489, "E": 66.290, **{c: 0 for c in PROJ}}, src="Projection: netted into finance cost rate."); r += 1
 put(ws, r, "fexp", "Finance expenses", "RMB m", {"C": 3698.559, "D": 3579.108, "E": 3518.795, **{c: f"=Inputs!{c}{R['fin_rate']}*BS!{PREV[c]}{{borr}}" for c in PROJ}}, src="Projection: rate x opening borrowings."); r += 1
 put(ws, r, "nfin", "Net finance expenses", "RMB m", {c: f"={c}{R['fexp']}-{c}{R['finc']}" for c in COLS}); r += 1
-put(ws, r, "assoc", "Share of associates and JVs", "RMB m", {"C": 4.501, "D": 165.144, "E": 142.708, **{c: f"=Inputs!{c}{R['assoc']}" for c in PROJ}}); r += 1
+put(ws, r, "assoc", "Share of associates and JVs", "RMB m", {"C": 4.501, "D": 165.144, "E": 142.708, **{c: f"=Inputs!{c}{R['assoc_in']}" for c in PROJ}}); r += 1
 put(ws, r, "pbt", "Profit before tax", "RMB m", {c: f"={c}{R['ebit']}-{c}{R['nfin']}+{c}{R['assoc']}" for c in COLS}, bold=True, line=True); r += 1
 put(ws, r, "taxx", "Income tax", "RMB m", {"C": 1407.521, "D": 1676.638, "E": 1645.655, **{c: f"=Inputs!{c}{R['tax']}*{c}{R['pbt']}" for c in PROJ}}); r += 1
 put(ws, r, "etr", "Effective tax rate", "%", {c: f"={c}{R['taxx']}/{c}{R['pbt']}" for c in COLS}, fmt=F_PCT); r += 1
@@ -546,6 +548,52 @@ notes = [
 for k, t in enumerate(notes):
     wcp.cell(row=nr + k, column=1, value=t).font = GREY
 wcp.freeze_panes = "D5"
+
+# =====================================================================================
+# CONSENSUS
+# =====================================================================================
+wcs = wb.create_sheet("Consensus")
+title(wcs, "Consensus vs our estimates", "Consensus: " + CONS_SRC)
+setw(wcs, {"A": 50, "B": 10, "C": 4, "D": 4, "E": 4, **{c: 11 for c in PROJ}, "K": 70})
+r = 4; year_header(wcs, r, "Consensus mean"); r += 1
+for key, (lab, unit, vals) in CONS.items():
+    fmt = F_PS if unit == "RMB" else ('0' if unit == "#" else F_M)
+    put(wcs, r, "c_" + key, lab, unit, {c: (v if v is not None else "n.d.") for c, v in zip(PROJ, vals)}, fmt=fmt, src=("Provider value." if key != "bps" else "Close to total equity incl. minorities per share (1H26: RMB10.89); our BVPS excludes minorities."))
+    r += 1
+put(wcs, r, "c_ndeb", "Net debt / EBITDA (from consensus lines)", "x", {c: f'=IFERROR({c}{R["c_nd"]}/{c}{R["c_ebitda"]},"n.a.")' for c in PROJ}, fmt=F_X); r += 1
+put(wcs, r, "c_payout", "Implied payout (DPS / EPS)", "%", {c: f"={c}{R['c_dps']}/{c}{R['c_eps']}" for c in PROJ}, fmt=F_PCT); r += 1
+put(wcs, r, "c_chk", "Consistency: EBITDA - D&A - EBIT", "RMB m", {c: f'=IFERROR({c}{R["c_ebitda"]}-{c}{R["c_da"]}-{c}{R["c_ebit"]},"n.a.")' for c in PROJ}, fmt=F_M,
+    src="Non-zero: line items come from different subsets of brokers, so consensus lines do not add up."); r += 2
+year_header(wcs, r, "Our base case vs consensus"); r += 1
+pairs = [("rev", "Revenue", "=IS!{c}%d" % R["rev"], F_M), ("ebitda", "EBITDA", "=IS!{c}%d" % R["ebitda"], F_M), ("ebit", "EBIT", "=IS!{c}%d" % R["ebit"], F_M),
+         ("int", "Net finance expenses", "=IS!{c}%d" % R["nfin"], F_M), ("pbt", "Profit before tax", "=IS!{c}%d" % R["pbt"], F_M), ("ni", "Attributable profit", "=IS!{c}%d" % R["npa"], F_M),
+         ("eps", "EPS", "=IS!{c}%d" % R["eps"], F_PS), ("dps", "DPS", "=IS!{c}%d" % R["dps"], F_PS), ("capex", "Capex", "=Inputs!{c}%d" % R["capex"], F_M), ("nd", "Net debt (incl. leases)", "=BS!{c}%d" % R["nd"], F_M)]
+for key, lab, f, fmt in pairs:
+    put(wcs, r, "o_" + key, "Ours: " + lab, "", {c: f.format(c=c) for c in PROJ}, fmt=fmt); r += 1
+    put(wcs, r, "x_" + key, "   ours vs consensus", "%", {c: f'=IFERROR({c}{R["o_" + key]}/{c}{R["c_" + key]}-1,"n.a.")' for c in PROJ}, fmt=F_PCT); r += 1
+r += 1
+section(wcs, r, "What consensus FY2026 implies for the fourth quarter"); r += 1
+put(wcs, r, "q4_prc9m", "9M26 attributable profit, PRC GAAP (A-share report)", "RMB m", {"F": 2817}, src="A-share 3Q26 report as reported by IT Home / 10jqka, 29-Oct-2026 (RMB2.817bn)."); r += 1
+put(wcs, r, "q4_rev", "Consensus Q4 2026 revenue (FY26 less 9M26 reported)", "RMB m", {"F": f"=F{R['c_rev']}-Interim!E{R['q_rev']}"}, src="Compare Q4 2025: Interim tab."); r += 1
+put(wcs, r, "q4_rev25", "Reported Q4 2025 revenue", "RMB m", {"F": f"=Interim!H{R['q_rev']}"}); r += 1
+put(wcs, r, "q4_ni_ifrs", "Consensus Q4 2026 profit if consensus is IFRS", "RMB m", {"F": f"=F{R['c_ni']}-Interim!E{R['q_npa']}"}); r += 1
+put(wcs, r, "q4_ni_prc", "Consensus Q4 2026 profit if consensus is PRC GAAP", "RMB m", {"F": f"=F{R['c_ni']}-F{R['q4_prc9m']}"}); r += 1
+put(wcs, r, "q4_ni25", "Reported Q4 2025 attributable profit (IFRS)", "RMB m", {"F": f"=Interim!H{R['q_npa']}"}); r += 1
+put(wcs, r, "q4_ours", "Our Q4 2026E attributable profit (IFRS)", "RMB m", {"F": f"=Interim!I{R['q_npa']}"}); r += 2
+section(wcs, r, "NTM (next twelve months) on consensus and on our numbers"); r += 1
+put(wcs, r, "ntm_w", "Weight on FY2026 (days left in 2026 / 365)", "x", {"F": f"=(DATE(2026,12,31)-DATEVALUE(Inputs!C{R['pxdate']}))/365"}, fmt='0.000',
+    src="Time-weighted NTM: w x FY26 + (1 - w) x FY27, from the price date."); r += 1
+put(wcs, r, "ntm_ceps", "NTM EPS, consensus", "RMB", {"F": f"=F{R['ntm_w']}*F{R['c_eps']}+(1-F{R['ntm_w']})*G{R['c_eps']}"}, fmt=F_PS); r += 1
+put(wcs, r, "ntm_oeps", "NTM EPS, ours", "RMB", {"F": f"=F{R['ntm_w']}*IS!F{R['eps']}+(1-F{R['ntm_w']})*IS!G{R['eps']}"}, fmt=F_PS); r += 1
+put(wcs, r, "ntm_cpe", "NTM P/E on consensus (H price)", "x", {"F": f"=Inputs!C{R['px_h']}*Inputs!C{R['fx']}/F{R['ntm_ceps']}"}, fmt=F_X); r += 1
+put(wcs, r, "ntm_ope", "NTM P/E on our numbers (H price)", "x", {"F": f"=Inputs!C{R['px_h']}*Inputs!C{R['fx']}/F{R['ntm_oeps']}"}, fmt=F_X); r += 1
+put(wcs, r, "ntm_cyld", "NTM gross yield on consensus DPS (H price)", "%", {"F": f"=(F{R['ntm_w']}*F{R['c_dps']}+(1-F{R['ntm_w']})*G{R['c_dps']})/Inputs!C{R['fx']}/Inputs!C{R['px_h']}"}, fmt=F_PCT); r += 1
+put(wcs, r, "ntm_oyld", "NTM gross yield on our DPS (H price)", "%", {"F": f"=(F{R['ntm_w']}*IS!F{R['dps']}+(1-F{R['ntm_w']})*IS!G{R['dps']})/Inputs!C{R['fx']}/Inputs!C{R['px_h']}"}, fmt=F_PCT); r += 2
+for t in ["Reading: consensus FY26 revenue needs a fourth quarter about 70% above Q4 2025, and consensus profit needs RMB1.1-1.3bn in Q4 after a loss in Q4 2025.",
+          "That gap, and FY26 capex of RMB25.6bn against RMB5.6bn spent in 1H26, suggest many of the estimates predate the 1H26 and 9M26 results. We expect consensus to fall toward our numbers.",
+          "FY2029-30 rest on two estimates each; treat them as indicative only."]:
+    wcs.cell(row=r, column=1, value=t).font = GREY; r += 1
+wcs.freeze_panes = "F5"
 
 # =====================================================================================
 # VALUATION
@@ -793,6 +841,7 @@ srcs = [
     ("China National Nuclear Power FY25", "Apr 2026", "Soochow Securities / CNStock summaries (secondary)"),
     ("Share prices, 52-week ranges", "26-Nov-2026", "Interactive Brokers market data (HK realtime, A-shares delayed)"),
     ("FX HKD/CNY", "25-Nov-2026", "ECB reference rate via api.frankfurter.app"),
+    ("Longyuan consensus estimates", "26-Nov-2026", "LinqAlpha export supplied by the reader (CSV); means of broker estimates, 14 EPS estimates for FY26-27"),
 ]
 for i, h in enumerate(["Document", "Date", "Location"]):
     c = wsrc.cell(row=3, column=1 + i, value=h); c.font = HDR; c.fill = HDRFILL
@@ -841,10 +890,24 @@ for k, (lab, fn, fmt) in enumerate(vrows):
     for c, m in zip("BCDE", "EFGH"):
         wcv[f"{c}{r2}"] = fn(m); wcv[f"{c}{r2}"].number_format = fmt
 rr = rr + len(vrows) + 2
+for i, h in enumerate(["Versus consensus", "", "2026E", "2027E", "2028E"]):
+    c = wcv.cell(row=rr, column=1 + i, value=h); c.font = HDR; c.fill = HDRFILL
+crows = [("Consensus EPS (RMB)", "c_eps", F_PS), ("Our EPS vs consensus", "x_eps", F_PCT), ("Consensus DPS (RMB)", "c_dps", F_PS), ("Our DPS vs consensus", "x_dps", F_PCT),
+         ("Number of EPS estimates", "c_n", '0')]
+for k, (lab, key, fmt) in enumerate(crows):
+    r2 = rr + 1 + k
+    wcv.cell(row=r2, column=1, value=lab)
+    for c, m in zip("CDE", "FGH"):
+        wcv[f"{c}{r2}"] = f"=Consensus!{m}{R[key]}"; wcv[f"{c}{r2}"].number_format = fmt; wcv[f"{c}{r2}"].font = GREEN
+r2 = rr + 1 + len(crows)
+wcv.cell(row=r2, column=1, value="P/E on consensus EPS (H price)")
+for c, m in zip("CDE", "FGH"):
+    wcv[f"{c}{r2}"] = f"=Inputs!$C${R['px_h']}*Inputs!$C${R['fx']}/Consensus!{m}{R['c_eps']}"; wcv[f"{c}{r2}"].number_format = F_X
+rr = r2 + 2
 legend = ["Colour code: blue = hardcoded input; black = formula; green = link to another tab; yellow fill = key lever; grey fill = pasted scenario snapshot.",
           "To run a scenario: change Inputs!C11 (1 Base, 2 Bull, 3 Bear). Everything else recalculates.",
-          "Tabs: Inputs > Operations > IS > BS > CF > Interim > Comps > Valuation > Sensitivity > Scenarios > Checks > Sources.",
-          "Readiness: review-ready. Reported figures are from filings; prices are intraday 26-Nov-2026; consensus estimates were not available (no licensed data connector), so no NTM multiples are shown."]
+          "Tabs: Inputs > Operations > IS > BS > CF > Interim > Comps > Consensus > Valuation > Sensitivity > Scenarios > Checks > Sources.",
+          "Readiness: review-ready. Reported figures are from filings; prices are intraday 26-Nov-2026; Longyuan consensus is a LinqAlpha export supplied by the reader (26-Nov-2026) with no estimate dates; peers have no consensus, so peer multiples are on reported figures."]
 for k, t in enumerate(legend):
     wcv.cell(row=rr + k, column=1, value=t).font = GREY
 

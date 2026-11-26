@@ -295,6 +295,26 @@ ax.grid(axis="x", color=GRID, linewidth=0.6)
 finish(fig, ax, "chart_20_football_field.png", "Our estimates; IBKR. Black tick = base value. Yield-implied is a reference and not weighted in the target.", "Valuation summary")
 index.append(("chart_20_football_field.png", "Valuation football field"))
 
+
+# 21 ours vs consensus EPS
+from consensus_data import CONS
+ceps = CONS["eps"][2]; cn = CONS["n"][2]
+oeps = g("IS", "eps")[3:]
+lab5 = [f"{y}\n(n={n})" for y, n in zip(YRS[3:], cn)]
+fig, ax = plt.subplots(figsize=(7, 3.3))
+x5 = list(range(5))
+ax.bar([i - 0.18 for i in x5], oeps, width=0.34, color=C1, label="Our estimate (base)", edgecolor="white")
+ax.bar([i + 0.18 for i in x5], ceps, width=0.34, color=C2, label="Consensus mean", edgecolor="white")
+for i in x5:
+    ax.text(i - 0.18, oeps[i] + 0.012, f"{oeps[i]:.2f}", ha="center", fontsize=7.5)
+    ax.text(i + 0.18, ceps[i] + 0.012, f"{ceps[i]:.2f}", ha="center", fontsize=7.5)
+    ax.text(i, -0.075, f"{oeps[i]/ceps[i]-1:+.0%}", ha="center", fontsize=7.5, color=INK2)
+ax.axhline(0, color="#bfbfbf", lw=0.6)
+ax.set_xticks(x5, lab5); ax.set_ylabel("EPS, RMB"); ax.set_ylim(-0.1, 1.0); ax.legend(loc="upper left", ncol=2)
+ax.text(4.45, -0.075, "ours vs cons.", ha="left", fontsize=7, color=INK2)
+finish(fig, ax, "chart_21_vs_consensus.png", "Our estimates; consensus from a LinqAlpha export supplied by the reader (26-Nov-2026); n = number of EPS estimates.", "EPS: our base case vs consensus")
+index.append(("chart_21_vs_consensus.png", "EPS vs consensus"))
+
 with open(os.path.join(OUT, "chart_index.txt"), "w") as f:
     for n, d in index: f.write(f"{n}\t{d}\n")
 print("charts:", len(index))

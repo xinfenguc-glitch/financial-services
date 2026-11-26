@@ -20,7 +20,7 @@ for k in ["px_h","px_a","fx","sh_h","sh_a","sh_tot","coe","rf","beta","erp","g_p
 for k in ["wind_add","solar_add","wind_hrs","solar_hrs","wind_px_g","solar_px_g","capex","oth_inc","imp","d_rec","payout"]:
     for nm in ["base","bull","bear"]:
         M[f"S.{k}_{nm}"]=[wb["Inputs"][f"{c}{R[k+'_'+nm]}"].value for c in "FGHIJ"]
-for k in ["oth_rev","pers_g","rm_gw","adm_g","oox_pct","da_rate","fin_rate","assoc","tax","nci_pct","prc_ratio","nci_div","raise","cash_tgt"]:
+for k in ["oth_rev","pers_g","rm_gw","adm_g","oox_pct","da_rate","fin_rate","assoc_in","tax","nci_pct","prc_ratio","nci_div","raise","cash_tgt"]:
     M[f"A.{k}"]=[wb["Inputs"][f"{c}{R[k]}"].value for c in "FGHIJ"]
 wq=wb["Interim"]
 for k in ["q_rev","q_oi","q_ebit","q_fin","q_pbt","q_np","q_npa"]:
@@ -42,3 +42,14 @@ M["COMPS_STATS"]=stats
 M["SNAP"]=json.load(open("snap.json"))
 json.dump(M,open("M.json","w"),indent=0,default=str)
 print(len(M), M["V.pt"], M["V.rating"], [round(x,1) for x in M["IS.npa"]])
+# consensus
+from consensus_data import CONS
+M2=json.load(open("M.json"))
+wcs=wb["Consensus"]
+for k in CONS: M2[f"CONS.{k}"]=CONS[k][2]
+for k in ["x_rev","x_ebitda","x_ebit","x_int","x_pbt","x_ni","x_eps","x_dps","x_capex","x_nd","c_chk","c_ndeb"]:
+    M2[f"CONS.{k}"]=[wcs[f"{c}{R[k]}"].value for c in "FGHIJ"]
+for k in ["q4_rev","q4_rev25","q4_ni_ifrs","q4_ni_prc","q4_ni25","q4_ours","ntm_w","ntm_ceps","ntm_oeps","ntm_cpe","ntm_ope","ntm_cyld","ntm_oyld"]:
+    M2[f"CONS.{k}"]=wcs[f"F{R[k]}"].value
+json.dump(M2,open("M.json","w"),indent=0,default=str)
+print("consensus extracted")
