@@ -6,7 +6,7 @@ from report_content import *
 H1("Company overview")
 H2("History and ownership")
 P("Longyuan was founded in 1993 and describes itself as the earliest specialised wind developer in China. It listed H shares on the Main Board of the Hong Kong Stock Exchange in 2009. In January 2022 it listed A shares in Shenzhen (001289 CH) through a share-swap absorption of Inner Mongolia Pingzhuang Energy, combined with asset sales and purchases, which made it the first central state-owned new-energy generator with both A and H listings. The parent and ultimate controlling shareholder is China Energy Investment Group (CHN Energy), which is controlled by SASAC and held about 58.72% of the issued shares directly and indirectly at the 2025 annual report date. The share capital is 8,359.8m shares: 5,041.9m A shares and 3,317.9m H shares.")
-P("The company sold its last coal-fired plants in 2024. Jiangyin Sulong Heat and Power and Nantong Tianshenggang Power (1,875 MW together) left the consolidation that year, and the coal segment is reported as a discontinued operation. Since then Longyuan has been a pure wind and solar generator, with 6.1 MW of other renewables. It also sells technical services across the project lifecycle (consulting, design, predictive maintenance, power forecasting, carbon asset management) to other CHN Energy units and third parties, but these are small next to electricity sales.")
+P("Longyuan left coal in 2024. It sold its 27% stake in Jiangyin Sulong Heat and Power (1,215 MW of coal plus 26 MW of solar) by public tender, and it lost control of Nantong Tianshenggang Power (660 MW) when a voting agreement with another shareholder ended; it still owns 31.94% of Nantong as an associate. The coal segment is reported as a discontinued operation, and the next section covers what the plants were worth and what they earned. Since then Longyuan has been a pure wind and solar generator, with 6.1 MW of other renewables. It also sells technical services across the project lifecycle (consulting, design, predictive maintenance, power forecasting, carbon asset management) to other CHN Energy units and third parties, but these are small next to electricity sales.")
 H2("Assets today")
 P(f"At 30 September 2026 consolidated capacity was 48,043 MW: 33,050 MW of wind and 14,987 MW of solar, spread across 32 Chinese provinces and regions plus Canada (99 MW), South Africa (245 MW) and Ukraine (77 MW). The Ukrainian project has produced nothing in 2026 because the local grid substation is damaged. Wind made up 86% of 2025 revenue and solar 13%. Solar is growing faster: it was 7% of generation in 2023 and 22% in the first nine months of 2026.")
 P("The development pipeline includes large desert bases in Ningxia (Tengger) and Gansu (Badain Jaran), the 500 MW Hainan Dongfang CZ8 offshore wind farm, offshore development rights in Jiangsu, and the 1 GW Shapotou wind project supplying the Ningxia-Hunan UHV line. The company won 8.63 GW of development quotas in 2025. Overseas, it has pre-qualified for a 2.2 GW wind project in Saudi Arabia and signed a memorandum of understanding with Eskom in South Africa.")
@@ -15,6 +15,57 @@ H2("Management")
 P("Gong Yufei (born 1971) is Chairman, Party Secretary and an executive director. He studied engineering at Shandong Institute of Mining and Technology and holds an MBA from Shandong University. His career has been inside the Guohua and CHN Energy system: general manager and chairman of Shandong Guohua ERA Investment and Development, head of the Shandong branch of Guohua Energy Investment, general manager of its project construction department, and deputy general manager of CHN Energy Properties. He was previously Longyuan's president.")
 P("Wang Liqiang (born 1971) is President, deputy Party Secretary and an executive director, appointed in June 2024. He holds a master's degree in engineering from North China Electric Power University and is a senior engineer. He came up through GD Power Development (Handan Thermal Power Plant, then general manager of GD Inner Mongolia Jingyang Energy), then ran procurement at China Guodian and CHN Energy, served as deputy general manager of CHN Energy Hebei Electric Power, and was deputy head of CHN Energy's organisation and human resources department.")
 P("Both executives are career CHN Energy managers, which is normal for a central SOE subsidiary. Strategy is set within the parent's five-year plan, and the 2026 targets in the annual report are 4.5 GW of construction starts and 4.5 GW brought into operation, under a 'Management Enhancement Year' programme. Several directors changed in October 2025, including the appointment of an employee director. For outside shareholders, the practical consequences are a dividend policy set at the 30% floor while capex is high, related-party purchasing and financing with CHN Energy entities (disclosed as continuing connected transactions), and occasional acquisitions of assets from the parent.")
+PB()
+
+
+# =====================================================================
+# COAL EXIT
+# =====================================================================
+H1("The 2024 coal exit: values and earnings")
+H2("What left the group, and to whom")
+P("Longyuan consolidated two coal-fired heat and power companies in Jiangsu even though it held minority stakes in both: 27% of Jiangyin Sulong and 31.94% of Nantong Tianshenggang (Nantong Tiandian). Voting agreements with other shareholders gave it control. The company says the exit fulfils CHN Energy's 2021 undertaking to end the overlap between Longyuan and the parent's own thermal power business. Neither plant went to CHN Energy. Jiangyin Power Investment, an existing 30.3% shareholder owned by the state-assets office of the Jiangyin city government, won the public tender on the China Beijing Equity Exchange at the minimum price of RMB1,319m in August 2024. Nantong was not sold: Longyuan and another shareholder ended their voting agreement in October 2024, so Longyuan lost control and now carries its 31.94% as an associate.")
+P("The only recent sale to CHN Energy was a different asset. In November 2025 Longyuan transferred its 30% stake in the loss-making turbine maker Guodian United Power to a CHN Energy subsidiary for RMB1, against a negative appraised equity value.")
+ce = {k[3:]: v for k, v in M.items() if k.startswith("CE.")}
+TB("Disposal valuation (RMB m)", ["", "Jiangyin Sulong", "Nantong Tiandian"], [
+    ["How it left the group", "27% sold by public tender (Aug 2024)", "Control lost (Oct 2024); 31.94% kept"],
+    ["Counterparty", "Jiangyin Power (Jiangyin city SASAC)", "None"],
+    ["Capacity (MW)", f1(ce["ce_cap"][0]), f0(ce["ce_cap"][1])],
+    ["Longyuan's stake", pc(ce["ce_stake"][0], 0), pc(ce["ce_stake"][1], 2)],
+    ["Value of the stake", f"{f0(ce['ce_val'][0])} (cash)", f"{f0(ce['ce_val'][1])} (fair value retained)"],
+    ["Implied value of 100% equity", f0(ce["ce_val100"][0]), f0(ce["ce_val100"][1])],
+    ["Independent appraisal, 100% (asset-based, 30-Jun-2023)", f0(ce["ce_appr"][0]), "n/a"],
+    ["Net assets, 100%", f"{f0(ce['ce_na'][0])} (end-2023)", f"{f0(ce['ce_na'][1])} (end-2024)"],
+    ["Net profit, 100%", f"{f0(ce['ce_np'][0])} (FY2023)", f"{f0(ce['ce_np'][1])} (FY2025)"],
+    ["Implied P/B", xx(ce["ce_pb"][0], 2), xx(ce["ce_pb"][1], 2)],
+    ["Implied P/E", xx(ce["ce_pe"][0]), xx(ce["ce_pe"][1])],
+    ["Implied equity value per MW (RMB m)", f2(ce["ce_mw"][0]), f2(ce["ce_mw"][1])],
+], [40, 30, 30], "HKEX announcements of 27-Jun-2024 and 23-Aug-2024; FY24 results note 4; 2025 Annual Report note 21. Jiangyin figures are PRC GAAP and its profit includes investment income from stakes in offshore wind, distributed solar and a private fund.", align=["l", "l", "l"])
+P(f"The price for Jiangyin was set by an asset-based appraisal of RMB4,886m for the whole company, which is {xx(ce['ce_pb'][0],2)} its end-2023 net assets and {xx(ce['ce_pe'][0])} its 2023 profit. Nantong's retained stake was marked at RMB1,230m when Longyuan lost control, implying RMB3,849m for the whole company, or {xx(ce['ce_pb'][1],2)} its end-2024 book value. On its 2025 profit of RMB150m that is {xx(ce['ce_pe'][1],0)} earnings. Both values are well above the {xx(ce['ce_lypb'],2)} end-2026E book at which Longyuan's own H shares trade: coal plants changed hands at 1.3-1.4 times book in 2024, while the market values Longyuan's wind and solar book at less than half.")
+TB("Accounting for the exit in 2024 (RMB m)", ["", "RMB m"], [
+    ["Cash consideration for Jiangyin", f0(ce["ce_cons"])], ["Fair value of the Nantong stake retained", f0(ce["ce_fvret"])],
+    ["Less: book value of net assets attributable to shareholders", f0(ce["ce_book"])], ["Gain before tax", f0(ce["ce_gain"])],
+    ["Tax on the gain", f0(ce["ce_gtax"])], ["Gain after tax", f0(ce["ce_gnet"])],
+    ["Net cash received (after cash held by Jiangyin)", f0(ce["ce_cash"])], ["Borrowings removed from the balance sheet", f0(ce["ce_debt"])],
+], [70, 30], "FY24 results note 4.", bold_rows=[3, 5])
+P(f"The exit added RMB{ce['ce_gnet']:,.0f}m to 2024 profit after tax. Including the gain, the company reports RMB{ce['cs_npa'][6]:,.0f}m of 2024 coal profit attributable to shareholders, {pc(ce['cs_npash'][6])} of the group total. Excluding it from the 2024 base, FY25 attributable profit fell about 22%, against the reported 28%. Longyuan still books its share of Nantong's profit as associate income: Nantong earned RMB150m in 2025, so the 31.94% share is about RMB48m, and it paid Longyuan a RMB13m dividend.")
+H2("What the coal plants earned")
+cy = ["2018", "2019", "2020", "2021", "2022", "2023", "2024*"]
+def cfmt(v, f):
+    return f(v) if isinstance(v, (int, float)) else "n.d."
+TB("Coal segment contribution (RMB m)", ["", *cy], [
+    ["Coal segment revenue"] + [cfmt(v, f0) for v in ce["cs_rev"]],
+    ["  of which coal trading"] + [cfmt(v, f0) for v in ce["cs_trade"]],
+    ["Coal segment operating profit"] + [cfmt(v, f0) for v in ce["cs_op"]],
+    ["Group revenue (as first reported)"] + [cfmt(v, f0) for v in ce["g_rev"]],
+    ["Group operating profit (as first reported)"] + [cfmt(v, f0) for v in ce["g_op"]],
+    ["Coal share of group revenue"] + [cfmt(v, pc) for v in ce["cs_revsh"]],
+    ["Coal share of group operating profit"] + [cfmt(v, pc) for v in ce["cs_opsh"]],
+    ["Coal net profit (2024 incl. disposal gain)"] + [cfmt(v, f0) for v in ce["cs_np"]],
+    ["  attributable to Longyuan shareholders"] + [cfmt(v, f0) for v in ce["cs_npa"]],
+    ["Coal share of group attributable profit"] + [cfmt(v, pc) for v in ce["cs_npash"]],
+], [30, 10, 10, 10, 10, 10, 10, 10], "Results announcements for FY2019 to FY2024 (segment data; group figures as first reported, before restatements); FY24 results note 4. *2024 runs to the disposal dates (September and October). n.d. = not disclosed.", bold_rows=[2, 8], font=7)
+CH("chart_22_coal_contribution.png", "Figure 0: The coal segment was a quarter of revenue but a twentieth of operating profit")
+P(f"From 2018 to 2023 the coal segment was 22% to 34% of group revenue but only 3% to 6% of operating profit, between RMB351m and RMB570m a year. More than half of its revenue in 2021-22 came from coal trading, which passes through at thin margins. Longyuan's shareholders kept only about a quarter of the profit: in 2023 the segment earned RMB254m after tax, of which RMB67m ({pc(ce['cs_ecshare'][5],0)}) was attributable to Longyuan, about 1% of group attributable profit, because minority shareholders owned 73% of Jiangyin and 68% of Nantong. The company did not disclose the attributable share before 2023. The exit cost Longyuan very little recurring profit. It also removed coal-price exposure and RMB1.9bn of borrowings from the balance sheet, and turned a business that was hard to value into cash and an associate stake at prices above book.")
 PB()
 
 # =====================================================================

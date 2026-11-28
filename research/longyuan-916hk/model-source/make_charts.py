@@ -196,18 +196,18 @@ index.append(("chart_13_dps.png", "Dividend per share"))
 # 14 peer scatter yield vs growth
 fig, ax = plt.subplots(figsize=(7, 4.2))
 groups = {"Subject": C2, "China renewables": C1, "Diversified IPPs": C1, "Defensive yield": C3}
-lbl_off = {"916 HK": (6, -10), "1798 HK": (6, 2), "579 HK": (-30, 6), "3868 HK": (6, -10), "182 HK": (6, -2), "2380 HK": (6, -4), "836 HK": (6, 2), "902 HK": (-48, 7),
-           "1071 HK": (6, -8), "600905 CH": (6, 2), "600900 CH": (6, -3), "1816 HK": (6, -8), "2 HK": (6, 4)}
+lbl_off = {"916 HK": (6, -10), "1798 HK": (6, 2), "579 HK": (-30, 6), "3868 HK": (6, -10), "182 HK": (6, -2), "2380 HK": (6, -4), "836 HK": (6, 2), "902 HK": (-20, 8),
+           "1071 HK": (-48, 6), "600905 CH": (6, 2), "600900 CH": (6, -3), "1816 HK": (6, -8), "2 HK": (6, 4), "3 HK": (6, -3)}
 for p in peers:
     if p['tic'] == "001289 CH" or p['h1g'] is None: continue
     ax.scatter(p['yld'] / 100 * 100, p['h1g'], s=46, color=groups[p['grp']], edgecolor="white", linewidth=1.5, zorder=3)
     dx, dy = lbl_off.get(p['tic'], (6, 2))
     short = {"916 HK": "Longyuan", "1798 HK": "Datang Ren.", "579 HK": "Jingneng", "3868 HK": "Xinyi Energy", "182 HK": "Concord", "2380 HK": "China Power",
-             "836 HK": "CR Power", "902 HK": "Huaneng", "1071 HK": "Huadian", "600905 CH": "3 Gorges Ren.", "600900 CH": "Yangtze", "1816 HK": "CGN Power", "2 HK": "CLP"}
+             "836 HK": "CR Power", "902 HK": "Huaneng", "1071 HK": "Huadian", "600905 CH": "3 Gorges Ren.", "600900 CH": "Yangtze", "1816 HK": "CGN Power", "2 HK": "CLP", "3 HK": "HK & China Gas"}
     ax.annotate(short.get(p['tic'], p['tic']), (p['yld'], p['h1g']), xytext=(dx, dy), textcoords="offset points", fontsize=7.5, color=INK)
 ax.axhline(0, color="#bfbfbf", lw=0.8); ax.axvline(3.0, color="#bfbfbf", lw=0.8, ls="--")
 ax.text(3.15, -45, "Screen: yield >= 3%\nand EPS not falling\n(upper-right quadrant)", fontsize=7.5, color=INK2)
-ax.set_xlabel("Gross dividend yield on FY25 DPS (%)"); ax.set_ylabel("1H26 EPS change y/y (%)"); ax.set_xlim(0, 15); ax.set_ylim(-75, 20)
+ax.set_xlabel("Gross dividend yield on FY25 DPS (%)"); ax.set_ylabel("1H26 EPS change y/y (%)"); ax.set_xlim(0, 15); ax.set_ylim(-75, 30)
 ax.legend(handles=[Patch(color=C2, label="Longyuan (H)"), Patch(color=C1, label="China renewables & IPPs"), Patch(color=C3, label="Defensive yield")], loc="lower right")
 finish(fig, ax, "chart_14_peer_yield_vs_growth.png", "IBKR 26-Nov-2026; FY25/1H26 filings. 579 yield incl. special dividend; CNNP, Power Assets omitted (1H26 n.a.).", "Peers: yield vs earnings momentum")
 index.append(("chart_14_peer_yield_vs_growth.png", "Peer dividend yield vs 1H26 EPS growth"))
@@ -217,23 +217,23 @@ pb = sorted([(p['tic'], p['pb']) for p in peers if p['pb'] and p['tic'] != "0012
 fig, ax = plt.subplots(figsize=(7, 3.6))
 ax.barh(range(len(pb)), [v for _, v in pb], color=[C2 if t == "916 HK" else C1 for t, _ in pb], height=0.6, edgecolor="white")
 for i, (t, v) in enumerate(pb): ax.text(v + 0.02, i, f"{v:.2f}x", va="center", fontsize=7.5)
-ax.set_yticks(range(len(pb)), [t for t, _ in pb]); ax.set_xlabel("Price / latest book value per share (x)"); ax.set_xlim(0, 2.1)
+ax.set_yticks(range(len(pb)), [t for t, _ in pb]); ax.set_xlabel("Price / latest book value per share (x)"); ax.set_xlim(0, 2.6)
 ax.grid(axis="x", color=GRID, linewidth=0.6)
 finish(fig, ax, "chart_15_peer_pb.png", "IBKR prices 26-Nov-2026; 1H26 book value ex-perpetuals from interim filings. A-share-only peers omitted.", "Price to book: Longyuan (orange) sits mid-pack")
 index.append(("chart_15_peer_pb.png", "Peer price to book"))
 
 # 16 52-week return
 open52 = {"916 HK": 6.90, "001289 CH": 16.104, "1798 HK": 2.26, "600905 CH": 4.19, "579 HK": 2.38, "3868 HK": 1.14722, "182 HK": 0.32, "2380 HK": 3.41, "836 HK": 17.7768,
-          "902 HK": 6.22, "1071 HK": 4.42, "600900 CH": 27.9665, "1816 HK": 2.99, "601985 CH": 8.54492, "2 HK": 65.8336, "6 HK": 50.2734}
+          "902 HK": 6.22, "1071 HK": 4.42, "600900 CH": 27.9665, "1816 HK": 2.99, "601985 CH": 8.54492, "2 HK": 65.8336, "6 HK": 50.2734, "3 HK": 7.00968}
 ret = sorted([(p['tic'], p['px'] / open52[p['tic']] - 1) for p in peers], key=lambda t: t[1])
 fig, ax = plt.subplots(figsize=(7, 3.8))
-ax.barh(range(len(ret)), [v * 100 for _, v in ret], color=[C2 if t in ("916 HK", "001289 CH") else (C3 if t in ("600900 CH", "1816 HK", "601985 CH", "2 HK", "6 HK") else C1) for t, _ in ret], height=0.6, edgecolor="white")
+ax.barh(range(len(ret)), [v * 100 for _, v in ret], color=[C2 if t in ("916 HK", "001289 CH") else (C3 if t in ("600900 CH", "1816 HK", "601985 CH", "2 HK", "6 HK", "3 HK") else C1) for t, _ in ret], height=0.6, edgecolor="white")
 for i, (t, v) in enumerate(ret): ax.text(v * 100 + (1 if v >= 0 else -1), i, f"{v:+.0%}", va="center", ha="left" if v >= 0 else "right", fontsize=7.5)
 ax.axvline(0, color="#bfbfbf", lw=0.8)
 ax.set_yticks(range(len(ret)), [t for t, _ in ret]); ax.set_xlabel("Price change, 52 weeks to 26-Nov-2026 (%)"); ax.set_xlim(-80, 45)
 ax.grid(axis="x", color=GRID, linewidth=0.6)
 ax.legend(handles=[Patch(color=C2, label="Longyuan"), Patch(color=C1, label="China renewables & IPPs"), Patch(color=C3, label="Defensive yield")], loc="lower right")
-finish(fig, ax, "chart_16_peer_52w_return.png", "IBKR (last vs open 52 weeks earlier; same base date for all; excludes dividends).", "One-year price performance")
+finish(fig, ax, "chart_16_peer_52w_return.png", "IBKR (last vs open 52 weeks earlier, excludes dividends; HK & China Gas uses its 26-Nov close and a base two days later).", "One-year price performance")
 index.append(("chart_16_peer_52w_return.png", "Peer 52-week price change"))
 
 # 17 scenario EPS
@@ -255,14 +255,14 @@ gs = [wsn.cell(row=4, column=c).value for c in range(3, 8)]; ws_ = [wsn.cell(row
 mat = [[wsn.cell(row=r, column=c).value for c in range(3, 8)] for r in range(5, 10)]
 px = wb["Inputs"][f"C{R['px_h']}"].value
 div = LinearSegmentedColormap.from_list("div", ["#ec4647", "#efefef", "#257de0"])
-def heat(mat, rows, cols, rlab, clab, name, title, src, rowfmt, colfmt):
+def heat(mat, rows, cols, rlab, clab, name, title, src, rowfmt, colfmt, base=(2, 2)):
     fig, ax = plt.subplots(figsize=(7, 3.4))
     lo = min(min(r) for r in mat); hi = max(max(r) for r in mat)
     norm = TwoSlopeNorm(vcenter=px, vmin=min(lo, px - 0.01), vmax=max(hi, px + 0.01))
     ax.imshow(mat, cmap=div, norm=norm, aspect="auto")
     for i in range(len(rows)):
         for j in range(len(cols)):
-            v = mat[i][j]; bold = (i == len(rows) // 2 and j == len(cols) // 2)
+            v = mat[i][j]; bold = (i, j) == base
             ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=8.5, color=INK, fontweight="bold" if bold else "normal")
     ax.set_xticks(range(len(cols)), [colfmt(c) for c in cols]); ax.set_yticks(range(len(rows)), [rowfmt(r) for r in rows])
     ax.set_xlabel(clab); ax.set_ylabel(rlab)
@@ -270,7 +270,7 @@ def heat(mat, rows, cols, rlab, clab, name, title, src, rowfmt, colfmt):
     fig.text(0.01, 0.01, "Source: " + src, fontsize=7, color=INK2)
     fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(os.path.join(OUT, name), dpi=250); plt.close(fig)
 heat(mat, ws_, gs, "WACC", "Terminal growth", "chart_18_dcf_sensitivity.png", f"DCF value per H share (HK$); blue above, red below the HK${px:.2f} price",
-     "Our estimates (Sensitivity tab). Centre = base case.", lambda v: f"{v:.2%}", lambda v: f"{v:.1%}")
+     "Our estimates (Sensitivity tab). Bold = base case (WACC 6.18%, growth 1.0%). Reference only; not used in the target.", lambda v: f"{v:.2%}", lambda v: f"{v:.1%}", base=(3, 2))
 index.append(("chart_18_dcf_sensitivity.png", "DCF sensitivity (WACC x terminal growth)"))
 coes = [wsn.cell(row=r, column=2).value for r in range(14, 19)]; roes = [wsn.cell(row=13, column=c).value for c in range(3, 8)]
 mat2 = [[wsn.cell(row=r, column=c).value for c in range(3, 8)] for r in range(14, 19)]
@@ -280,19 +280,23 @@ index.append(("chart_19_pb_roe_sensitivity.png", "P/B-ROE sensitivity (COE x ROE
 
 # 20 football field
 wv = wb["Valuation"]
-ff = [("P/B-ROE (COE +/-1pp)", "ff_pb"), ("DCF (WACC +/-0.5pp)", "ff_dcf"), ("Peer P/B (25th-75th pct)", "ff_ppb"), ("Peer P/E (25th-75th pct)", "ff_ppe"),
-      ("Yield-implied (4-6% yield)", "ff_yld"), ("52-week range", "ff_52w")]
-fig, ax = plt.subplots(figsize=(7, 3.6))
+ff = [("P/B-ROE (COE +/-1pp)", "ff_pb"), ("Peer P/B (25th-75th pct)", "ff_ppb"), ("Peer P/E (25th-75th pct)", "ff_ppe"),
+      ("DCF, reference (WACC 5.2-6.7%)", "ff_dcf"), ("Yield-implied, reference (4-6%)", "ff_yld"), ("52-week range", "ff_52w")]
+fig, ax = plt.subplots(figsize=(7, 3.8))
 for i, (lab, k) in enumerate(reversed(ff)):
     lo, base, hi = [wv[f"{c}{R[k]}"].value for c in "BCD"]
-    ax.barh(i, hi - lo, left=lo, height=0.5, color=C1 if k != "ff_52w" else GREY, edgecolor="white")
+    lo, hi = min(lo, hi), max(lo, hi)
+    col = C1 if k in ("ff_pb", "ff_ppb", "ff_ppe") else GREY
+    ax.barh(i, hi - lo, left=lo, height=0.5, color=col, edgecolor="white")
     ax.plot([base, base], [i - 0.25, i + 0.25], color=INK, lw=1.5)
-    ax.text(lo - 0.1, i, f"{lo:.2f}", ha="right", va="center", fontsize=7.5); ax.text(hi + 0.1, i, f"{hi:.2f}", ha="left", va="center", fontsize=7.5)
+    ax.text(lo - 0.12, i, f"{lo:.2f}", ha="right", va="center", fontsize=7.5); ax.text(hi + 0.12, i, f"{hi:.2f}", ha="left", va="center", fontsize=7.5)
+ax.axvline(0, color="#bfbfbf", lw=0.8)
 ax.axvline(px, color=C2, lw=1.2, ls="--"); ax.text(px - 0.1, len(ff) - 0.35, f"Price {px:.2f}", color=INK, fontsize=7.5, ha="right")
-ax.axvline(pt, color=C3, lw=1.2); ax.text(pt + 0.1, -0.75, f"Target {pt:.2f}", color=INK, fontsize=7.5)
-ax.set_yticks(range(len(ff)), [l for l, _ in reversed(ff)]); ax.set_xlabel("HK$ per H share"); ax.set_xlim(0, 11); ax.set_ylim(-1, len(ff))
+ax.axvline(pt, color=C3, lw=1.2); ax.text(pt + 0.1, len(ff) - 0.35, f"Target {pt:.2f}", color=INK, fontsize=7.5, ha="left")
+ax.set_yticks(range(len(ff)), [l for l, _ in reversed(ff)]); ax.set_xlabel("HK$ per H share"); ax.set_xlim(-6.5, 11); ax.set_ylim(-1, len(ff))
 ax.grid(axis="x", color=GRID, linewidth=0.6)
-finish(fig, ax, "chart_20_football_field.png", "Our estimates; IBKR. Black tick = base value. Yield-implied is a reference and not weighted in the target.", "Valuation summary")
+ax.legend(handles=[Patch(color=C1, label="Weighted in target"), Patch(color=GREY, label="Reference only")], loc="lower left", fontsize=7.5)
+finish(fig, ax, "chart_20_football_field.png", "Our estimates; IBKR. Black tick = base value. Target weights: P/B-ROE 60%, peer P/B 20%, peer P/E 20%.", "Valuation summary")
 index.append(("chart_20_football_field.png", "Valuation football field"))
 
 
@@ -314,6 +318,22 @@ ax.set_xticks(x5, lab5); ax.set_ylabel("EPS, RMB"); ax.set_ylim(-0.1, 1.0); ax.l
 ax.text(4.45, -0.075, "ours vs cons.", ha="left", fontsize=7, color=INK2)
 finish(fig, ax, "chart_21_vs_consensus.png", "Our estimates; consensus from a LinqAlpha export supplied by the reader (26-Nov-2026); n = number of EPS estimates.", "EPS: our base case vs consensus")
 index.append(("chart_21_vs_consensus.png", "EPS vs consensus"))
+
+
+# 22 coal segment share of group revenue vs operating profit
+wce = wb["Coal exit"]
+yrs7 = ["2018", "2019", "2020", "2021", "2022", "2023"]
+rs = [wce[f"{c}{R['cs_revsh']}"].value * 100 for c in "CDEFGH"]
+ps = [wce[f"{c}{R['cs_opsh']}"].value * 100 for c in "CDEFGH"]
+fig, ax = plt.subplots(figsize=(7, 3.2))
+x6 = list(range(6))
+ax.bar([i - 0.18 for i in x6], rs, width=0.34, color=C1, label="Share of group revenue", edgecolor="white")
+ax.bar([i + 0.18 for i in x6], ps, width=0.34, color=C2, label="Share of group operating profit", edgecolor="white")
+for i in x6:
+    ax.text(i - 0.18, rs[i] + 0.8, f"{rs[i]:.0f}%", ha="center", fontsize=7.5); ax.text(i + 0.18, ps[i] + 0.8, f"{ps[i]:.1f}%", ha="center", fontsize=7.5)
+ax.set_xticks(x6, yrs7); ax.set_ylabel("% of group"); ax.set_ylim(0, 42); ax.legend(loc="upper right", ncol=1)
+finish(fig, ax, "chart_22_coal_contribution.png", "Company results announcements 2019-2024 (segment data; group figures as first reported). Coal revenue includes coal trading.", "Coal segment: a quarter of revenue, a twentieth of profit")
+index.append(("chart_22_coal_contribution.png", "Coal segment share of group revenue and operating profit"))
 
 with open(os.path.join(OUT, "chart_index.txt"), "w") as f:
     for n, d in index: f.write(f"{n}\t{d}\n")

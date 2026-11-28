@@ -9,7 +9,7 @@ for sh,keys in {"Operations":["wcap","scap","ccap","tcap","wgen","sgen","tgen","
  "BS":["nfa","inv_a","onca","rec","oca","cash","ta","borr","lease","pay","oncl","tl","se","nci","tle","nd","gear","nd_ebitda","rec_rev"],
  "CF":["cf_np","cf_da","cf_imp","cf_wc","cfo","cf_capex","fcf","cf_raise","cf_div","cf_ncidiv","cf_debt","cf_end","div_cover"]}.items():
     for k in keys: M[f"{sh}.{k}"]=[wb[sh][f"{c}{R[k]}"].value for c in C]
-for k in ["v_roe27","v_roe28","v_roes","v_coe","v_g","v_pbfair","v_bv27","v_pb_rmb","v_pb_hkd","d_nopat","d_fcff","d_wacc","d_gt","d_pv","d_tv","d_ev","d_tvpct","d_nd","d_nci","d_assoc","d_raise","d_eq","d_sh","d_rmb","d_hkd","p_pbm","p_bv26","p_pb_hkd","p_pem","p_eps","p_pe_hkd","y_dps","y_req","y_hkd","pt_raw","pt","pt_up","pt_yld","pt_tsr","rating","pt_pb","pt_pe"]:
+for k in ["v_roe27","v_roe28","v_roes","v_coe","v_g","v_pbfair","v_bv27","v_pb_rmb","v_pb_hkd","d_nopat","d_fcff","d_wacc","d_gt","d_pv","d_tv","d_ev","d_tvpct","d_nd","d_nci","d_assoc","d_raise","d_eq","d_sh","d_rmb","d_hkd","d_impl","d_zero","p_pbm","p_bv26","p_pb_hkd","p_pem","p_eps","p_pe_hkd","y_dps","y_req","y_hkd","pt_raw","pt","pt_up","pt_yld","pt_tsr","rating","pt_pb","pt_pe"]:
     M[f"V.{k}"]=wb["Valuation"][f"C{R[k]}"].value
 for k in ["d_nopat","d_da","d_capex","d_wc","d_fcff"]:
     M[f"V.{k}_row"]=[wb["Valuation"][f"{c}{R[k]}"].value for c in "CDEF"]
@@ -31,11 +31,12 @@ M["SENS.pb"]=[[ws.cell(row=r,column=c).value for c in range(2,8)] for r in range
 M["SENS.eps"]=[[ws.cell(row=r,column=c).value for c in range(2,8)] for r in range(22,28)]
 wc=wb["Comps"]
 rows=[]
-for r in range(5,21):
-    rows.append([wc.cell(row=r,column=c).value for c in range(1,26)])
+r=5
+while wc.cell(row=r,column=1).value:
+    rows.append([wc.cell(row=r,column=c).value for c in range(1,26)]); r+=1
 M["COMPS"]=rows
 stats=[]
-for r in range(22,35):
+for r in range(r+1,r+16):
     v=[wc.cell(row=r,column=c).value for c in range(1,22)]
     if v[0]: stats.append(v)
 M["COMPS_STATS"]=stats
@@ -53,3 +54,15 @@ for k in ["q4_rev","q4_rev25","q4_ni_ifrs","q4_ni_prc","q4_ni25","q4_ours","ntm_
     M2[f"CONS.{k}"]=wcs[f"F{R[k]}"].value
 json.dump(M2,open("M.json","w"),indent=0,default=str)
 print("consensus extracted")
+
+# coal exit
+M3=json.load(open("M.json"))
+wce=wb["Coal exit"]
+for k in ["ce_cap","ce_stake","ce_val","ce_val100","ce_appr","ce_na","ce_np","ce_rev","ce_pb","ce_pe","ce_mw"]:
+    M3[f"CE.{k}"]=[wce[f"{c}{R[k]}"].value for c in "CD"]
+for k in ["ce_cons","ce_fvret","ce_book","ce_gain","ce_gtax","ce_gnet","ce_cash","ce_debt","ce_lypb"]:
+    M3[f"CE.{k}"]=wce[f"C{R[k]}"].value
+for k in ["cs_rev","cs_trade","cs_op","g_rev","g_op","cs_np","cs_npa","g_npa","cs_revsh","cs_opsh","cs_npash","cs_ecshare"]:
+    M3[f"CE.{k}"]=[wce[f"{c}{R[k]}"].value for c in "CDEFGHI"]
+json.dump(M3,open("M.json","w"),indent=0,default=str)
+print("coal extracted")

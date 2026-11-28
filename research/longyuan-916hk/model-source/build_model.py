@@ -149,14 +149,14 @@ for key, lab, u, v, fmt, s in vals:
     put(wi, r, key, lab, u, {"C": v}, fmt=fmt, src=s); r += 1
 put(wi, r, "coe", "Cost of equity", "%", {"C": f"=C{R['rf']}+C{R['beta']}*C{R['erp']}"}, fmt=F_PCT, src="CAPM."); r += 1
 put(wi, r, "g_pb", "Long-run growth in P/B-ROE (Gordon) model", "%", {"C": 0.02}, fmt=F_PCT, src="Assumption: roughly nominal power-demand growth net of tariff erosion."); r += 1
-put(wi, r, "kd", "Pre-tax cost of debt (long run)", "%", {"C": 0.0215}, fmt=F_PCT, src="Assumption anchored to 9M26 annualised net finance cost / opening debt (2.2%)."); r += 1
+put(wi, r, "kd", "Pre-tax cost of debt (long run)", "%", {"C": 0.045}, fmt=F_PCT, src="Assumption: risk-free 3.5% plus 100bp spread, so debt and equity share one base rate. Onshore funding cost (~2.2% in 9M26) reflects RMB rates the cost of equity does not use."); r += 1
 put(wi, r, "tax_v", "Tax rate for WACC", "%", {"C": 0.23}, fmt=F_PCT, src="FY25 effective tax rate 22.7% (1,646/7,264)."); r += 1
-put(wi, r, "dw", "Target debt / (debt + equity)", "%", {"C": 0.60}, fmt=F_PCT, src="Assumption: close to book net gearing 62.9% (1H26)."); r += 1
+put(wi, r, "dw", "Target debt / (debt + equity)", "%", {"C": 0.50}, fmt=F_PCT, src="Assumption: long-run target; book net gearing 62.9% (1H26); CR Power and Jingneng ~54%."); r += 1
 put(wi, r, "wacc", "WACC", "%", {"C": f"=(1-C{R['dw']})*C{R['coe']}+C{R['dw']}*C{R['kd']}*(1-C{R['tax_v']})"}, fmt=F_PCT, src="Formula."); r += 1
 put(wi, r, "g_dcf", "DCF terminal growth (FCFF)", "%", {"C": 0.01}, fmt=F_PCT, src="Assumption: below nominal GDP given tariff deflation on renewables."); r += 1
 put(wi, r, "req_yld", "Required gross dividend yield (income buyer)", "%", {"C": 0.05}, fmt=F_PCT, src="Assumption: in line with HK-listed IPP/utility yields (Comps tab)."); r += 1
-for key, lab, v in [("w_pb", "PT weight: P/B-ROE", 0.40), ("w_dcf", "PT weight: DCF (FCFF)", 0.30), ("w_ppb", "PT weight: peer P/B", 0.15), ("w_ppe", "PT weight: peer P/E", 0.15)]:
-    put(wi, r, key, lab, "%", {"C": v}, fmt=F_PCT, src="Judgement. Yield-based value shown as a reference, not weighted."); r += 1
+for key, lab, v in [("w_pb", "PT weight: P/B-ROE", 0.60), ("w_dcf", "PT weight: DCF (FCFF), reference only", 0.0), ("w_ppb", "PT weight: peer P/B", 0.20), ("w_ppe", "PT weight: peer P/E", 0.20)]:
+    put(wi, r, key, lab, "%", {"C": v}, fmt=F_PCT, src="Judgement. DCF and yield-based values are shown as references and not weighted."); r += 1
 r += 1
 
 # Scenario drivers: each has Live, Base, Bull, Bear rows over F..J
@@ -543,6 +543,7 @@ notes = [
     "BVPS excludes perpetual capital where the company books it inside equity attributable (Datang Renewable, Jingneng, Huaneng, Huadian, CGN Power).",
     "Jingneng FY25 DPS includes a one-off special of RMB0.0423; regular yield is lower. Power Assets 1H26 EPS (HK$6.90) is inflated by the UKPN/UK Rails disposal gain, so LTM is n.a.",
     "Three Gorges Renewables EPS derived from attributable profit / ~28.62bn shares (assumed). CNNP 1H26 not collected. A-share-only names are reachable from HK via Stock Connect.",
+    "Hong Kong and China Gas: price is the 26-Nov-2026 close; FY25 dividend (HK$0.35) was 115% of FY25 EPS.",
     "Gearing definitions differ by company (see column N); compare within a definition only. 'Fits brief' = gross yield and 1H26 EPS growth both at or above the screen thresholds in row 3 (judgement: 3% and 0%).",
 ]
 for k, t in enumerate(notes):
@@ -596,6 +597,70 @@ for t in ["Reading: consensus FY26 revenue needs a fourth quarter about 70% abov
 wcs.freeze_panes = "F5"
 
 # =====================================================================================
+# COAL EXIT (2024 disposals) AND HISTORICAL CONTRIBUTION
+# =====================================================================================
+wce = wb.create_sheet("Coal exit")
+title(wce, "Coal exit: 2024 disposals and historical contribution of the coal segment",
+      "Jiangyin Sulong (1,215 MW coal + 26 MW PV) and Nantong Tianshenggang (660 MW coal). RMB m. Sources in column K.")
+setw(wce, {"A": 52, "B": 10, "C": 11, "D": 11, "E": 11, "F": 11, "G": 11, "H": 11, "I": 11, "J": 3, "K": 70})
+r = 4
+section(wce, r, "A) Disposal valuation"); r += 1
+for c, h in zip("CD", ["Jiangyin Sulong", "Nantong Tiandian"]):
+    wce[f"{c}{r}"] = h; wce[f"{c}{r}"].font = BOLD
+r += 1
+put(wce, r, "ce_how", "How it left the group", "", {"C": "27% sold by tender", "D": "Control lost; 31.94% kept"}, fmt='@',
+    src="HKEX ann. 27-Jun-2024 and 23-Aug-2024 (Jiangyin); FY24 results note 4 (Nantong: concert-party agreement terminated Oct-2024)."); r += 1
+put(wce, r, "ce_buyer", "Counterparty", "", {"C": "Jiangyin Power (Jiangyin city SASAC)", "D": "n/a (no sale)"}, fmt='@', src="HKEX ann. 23-Aug-2024: ultimate owner is the State-owned Assets Supervision and Administration Office of Jiangyin People's Government."); r += 1
+put(wce, r, "ce_cap", "Capacity (MW)", "MW", {"C": 1240.764, "D": 660.0}, fmt=F_M1, src="Jiangyin: 1,215 MW coal + 25.764 MW PV (ann. 27-Jun-2024). Nantong: 1,875 MW coal exit less Jiangyin 1,215 MW (FY24 results)."); r += 1
+put(wce, r, "ce_stake", "Longyuan's equity interest", "%", {"C": 0.27, "D": 0.3194}, fmt=F_PCT, src="Consolidated via voting agreements despite minority stakes."); r += 1
+put(wce, r, "ce_val", "Value of Longyuan's stake (cash consideration / fair value retained)", "RMB m", {"C": 1319.15007, "D": 1229.505}, src="Jiangyin: final tender price = minimum price. Nantong: fair value of retained interest at loss of control (FY24 note 4)."); r += 1
+put(wce, r, "ce_val100", "Implied value of 100% equity", "RMB m", {c: f"={c}{R['ce_val']}/{c}{R['ce_stake']}" for c in "CD"}); r += 1
+put(wce, r, "ce_appr", "Independent appraisal of 100% equity (asset-based, 30-Jun-2023)", "RMB m", {"C": 4885.741}, src="China United Assets Appraisal Group (ann. 27-Jun-2024)."); r += 1
+put(wce, r, "ce_na", "Net assets (100%)", "RMB m", {"C": 3375.501, "D": 3062.104}, src="Jiangyin: 31-Dec-2023, PRC GAAP (ann. 27-Jun-2024). Nantong: 31-Dec-2024, equity attributable to the associate's holders (AR2025 note 21)."); r += 1
+put(wce, r, "ce_np", "Net profit (100%)", "RMB m", {"C": 484.686, "D": 149.753}, src="Jiangyin: FY2023, PRC GAAP, includes investment income. Nantong: FY2025 (AR2025 note 21)."); r += 1
+put(wce, r, "ce_rev", "Revenue (100%)", "RMB m", {"C": 6355.504, "D": 1637.060}, src="Jiangyin FY2023 (incl. coal sales); Nantong FY2025."); r += 1
+put(wce, r, "ce_pb", "Implied P/B", "x", {c: f"={c}{R['ce_val100']}/{c}{R['ce_na']}" for c in "CD"}, fmt=F_X2); r += 1
+put(wce, r, "ce_pe", "Implied P/E", "x", {c: f"={c}{R['ce_val100']}/{c}{R['ce_np']}" for c in "CD"}, fmt=F_X); r += 1
+put(wce, r, "ce_mw", "Implied equity value per MW", "RMB m/MW", {c: f"={c}{R['ce_val100']}/{c}{R['ce_cap']}" for c in "CD"}, fmt=F_PS2); r += 1
+put(wce, r, "ce_lypb", "Memo: Longyuan P/B at H price (end-2026E book)", "x", {"C": f"=Inputs!C{R['px_h']}*Inputs!C{R['fx']}/IS!F{R['bvps']}"}, fmt=F_X2); r += 2
+section(wce, r, "B) Accounting for the exit (FY2024)"); r += 1
+for key, lab, v, s_ in [("ce_cons", "Cash consideration", 1319.150, "FY24 results note 4(c)"), ("ce_fvret", "Fair value of interest retained as associate", 1229.505, "FY24 note 4(c)"),
+                        ("ce_book", "Less: carrying amount of net assets attributable to shareholders", -1902.652, "FY24 note 4(c)")]:
+    put(wce, r, key, lab, "RMB m", {"C": v}, src=s_); r += 1
+put(wce, r, "ce_gain", "Gain on sale of discontinued operations (pre-tax)", "RMB m", {"C": f"=SUM(C{R['ce_cons']}:C{R['ce_book']})"}, bold=True, src="Reported: 646.0"); r += 1
+put(wce, r, "ce_gtax", "Income tax on the gain", "RMB m", {"C": -213.339}, src="FY24 note 4(a)"); r += 1
+put(wce, r, "ce_gnet", "Gain after tax", "RMB m", {"C": f"=C{R['ce_gain']}+C{R['ce_gtax']}"}, bold=True); r += 1
+put(wce, r, "ce_cash", "Net cash inflow (consideration less cash deconsolidated)", "RMB m", {"C": 1116.521}, src="FY24 note 4(c)"); r += 1
+put(wce, r, "ce_debt", "Borrowings deconsolidated", "RMB m", {"C": 790.754 + 1097.321}, src="FY24 note 4(c): non-current 790.8 + current 1,097.3"); r += 2
+section(wce, r, "C) Coal segment contribution, 2018-2024 (as first reported each year)"); r += 1
+yrs = ["2018", "2019", "2020", "2021", "2022", "2023", "2024*"]
+cols = "CDEFGHI"
+for c, y in zip(cols, yrs):
+    wce[f"{c}{r}"] = y; wce[f"{c}{r}"].font = HDR; wce[f"{c}{r}"].fill = HDRFILL; wce[f"{c}{r}"].alignment = Alignment(horizontal="right")
+wce[f"A{r}"] = "RMB m"; wce[f"A{r}"].font = HDR; wce[f"A{r}"].fill = HDRFILL; wce[f"B{r}"].fill = HDRFILL; r += 1
+hist = [
+    ("cs_rev", "Coal segment revenue", [7314, 7784, 7593, 12461, 11716, 8418.208, 5699.828], "Results announcements FY2019-FY2023 (segment MD&A); 2024 = discontinued operations to disposal dates (FY24 note 4)."),
+    ("cs_trade", "  of which coal trading", [3262, 3657, 3784, 7695, 6423, 3242, None], "Same."),
+    ("cs_op", "Coal segment operating profit", [383, 570, 526, 351, 441, 394.869, 247.735], "Same."),
+    ("g_rev", "Group revenue (as first reported)", [26387.923, 27540.630, 28667.181, 37195.458, 39861.647, 37638.426, None], "Consolidated revenue in each year's results announcement."),
+    ("g_op", "Group operating profit (as first reported)", [9242.032, 9946.226, 10056.044, 12557.816, 11902.935, 11807.345, 12862.494], "Same; 2024 = continuing 12,614.8 (FY24 results) + discontinued 247.7."),
+    ("cs_np", "Coal segment net profit (incl. 2024 disposal gain)", [None, None, None, None, None, 253.687, 682.422], "FY24 note 4(a)."),
+    ("cs_npa", "  attributable to Longyuan shareholders", [None, None, None, None, None, 66.636, 504.155], "FY24 note 4(a); 2024 includes the after-tax gain of 432.7."),
+    ("g_npa", "Group profit attributable to equity holders", [None, None, None, 7432.663, 5130.763, 6410.655, 6434.743], "AR2025 five-year summary."),
+]
+for key, lab, vals, s_ in hist:
+    put(wce, r, key, lab, "RMB m", {c: v for c, v in zip(cols, vals) if v is not None}, src=s_); r += 1
+put(wce, r, "cs_revsh", "Coal share of group revenue", "%", {c: f"={c}{R['cs_rev']}/{c}{R['g_rev']}" for c in cols[:6]}, fmt=F_PCT); r += 1
+put(wce, r, "cs_opsh", "Coal share of group operating profit", "%", {c: f"={c}{R['cs_op']}/{c}{R['g_op']}" for c in cols}, fmt=F_PCT); r += 1
+put(wce, r, "cs_npash", "Coal share of attributable profit", "%", {c: f"={c}{R['cs_npa']}/{c}{R['g_npa']}" for c in "HI"}, fmt=F_PCT); r += 1
+put(wce, r, "cs_ecshare", "Longyuan's economic share of coal net profit", "%", {c: f"={c}{R['cs_npa']}/{c}{R['cs_np']}" for c in "H"}, fmt=F_PCT, src="2023: 26% (minorities held 73% of Jiangyin and 68% of Nantong)."); r += 2
+for t in ["* 2024 covers January to the disposal dates (September for Jiangyin, October for Nantong).",
+          "Group figures are as first reported, before later restatements for common-control acquisitions, so shares are approximate.",
+          "Before 2023 the company did not disclose coal profit attributable to shareholders; its economic interest was 27% (Jiangyin) and 31.94% (Nantong)."]:
+    wce.cell(row=r, column=1, value=t).font = GREY; r += 1
+wce.freeze_panes = "C4"
+
+# =====================================================================================
 # VALUATION
 # =====================================================================================
 wv = wb.create_sheet("Valuation")
@@ -613,7 +678,7 @@ put(wv, r, "v_bv27", "BVPS end-2027E (post-placement)", "RMB", {"C": f"=IS!G{R['
 put(wv, r, "v_pb_rmb", "Value per share", "RMB", {"C": f"=C{R['v_pbfair']}*C{R['v_bv27']}"}, fmt=F_PS2); r += 1
 put(wv, r, "v_pb_hkd", "Value per H share", "HKD", {"C": f"=C{R['v_pb_rmb']}/Inputs!C{R['fx']}"}, fmt=F_PS2, bold=True); r += 1
 r += 1
-section(wv, r, "2) DCF on free cash flow to the firm (valuation date 31-Dec-2026)"); r += 1
+section(wv, r, "2) DCF on free cash flow to the firm: reference only, not weighted (valuation date 31-Dec-2026)"); r += 1
 for c, y in zip("CDEF", ["2027E", "2028E", "2029E", "2030E"]):
     wv[f"{c}{r}"] = y; wv[f"{c}{r}"].font = BOLD; wv[f"{c}{r}"].alignment = Alignment(horizontal="right")
 r += 1
@@ -638,6 +703,10 @@ put(wv, r, "d_eq", "Equity value", "RMB m", {"C": f"=SUM(C{R['d_ev']},C{R['d_nd'
 put(wv, r, "d_sh", "Shares, post-placement", "m", {"C": f"=IS!G{R['sh_end']}"}, fmt='#,##0.0'); r += 1
 put(wv, r, "d_rmb", "Value per share", "RMB", {"C": f"=C{R['d_eq']}/C{R['d_sh']}"}, fmt=F_PS2); r += 1
 put(wv, r, "d_hkd", "Value per H share", "HKD", {"C": f"=C{R['d_rmb']}/Inputs!C{R['fx']}"}, fmt=F_PS2, bold=True); r += 1
+put(wv, r, "d_impl", "WACC implied by the current H-share price (base g)", "%", {"C": "=INDEX(Sensitivity!$B$41:$B$141,MATCH(Inputs!$C$%d,Sensitivity!$C$41:$C$141,-1))" % R['px_h']}, fmt='0.00%',
+    src="Highest WACC on the 0.05% grid (Sensitivity tab rows 41-141) at which the DCF value is at least the H-share price."); r += 1
+put(wv, r, "d_zero", "Highest WACC at which the DCF equity value is positive (base g)", "%", {"C": "=INDEX(Sensitivity!$B$41:$B$141,MATCH(0,Sensitivity!$C$41:$C$141,-1))"}, fmt='0.00%',
+    src="Same 0.05% grid; value is the last grid point with a positive equity value."); r += 1
 r += 1
 section(wv, r, "3) Peer multiples"); r += 1
 put(wv, r, "p_pbm", "Peer median P/B (HK-listed China renewables + IPPs)", "x", {"C": f"=Comps!U{R['cp_med']}"}, fmt=F_X2); r += 1
@@ -668,7 +737,7 @@ for c, h in zip("BCDE", ["Low", "Base", "High", "Range basis"]):
 r += 1
 ff = [
     ("ff_pb", "P/B-ROE", f"=(C{R['v_roes']}-C{R['v_g']})/(C{R['v_coe']}+0.01-C{R['v_g']})*C{R['v_bv27']}/Inputs!C{R['fx']}", f"=C{R['v_pb_hkd']}", f"=(C{R['v_roes']}-C{R['v_g']})/(C{R['v_coe']}-0.01-C{R['v_g']})*C{R['v_bv27']}/Inputs!C{R['fx']}", "COE +/- 1pp"),
-    ("ff_dcf", "DCF (FCFF)", "=Sensitivity!D7", f"=C{R['d_hkd']}", "=Sensitivity!D5", "WACC +/- 0.5pp at base g"),
+    ("ff_dcf", "DCF, reference only", "=Sensitivity!E9", f"=C{R['d_hkd']}", "=Sensitivity!E6", "WACC +0.5pp / base / -1.0pp at base g"),
     ("ff_ppb", "Peer P/B", f"=Comps!U{R['cp_med']+1}*C{R['p_bv26']}/Inputs!C{R['fx']}", f"=C{R['p_pb_hkd']}", f"=Comps!U{R['cp_med']-1}*C{R['p_bv26']}/Inputs!C{R['fx']}", "Peer 25th-75th percentile"),
     ("ff_ppe", "Peer P/E", f"=Comps!Q{R['cp_med']+1}*C{R['p_eps']}/Inputs!C{R['fx']}", f"=C{R['p_pe_hkd']}", f"=Comps!Q{R['cp_med']-1}*C{R['p_eps']}/Inputs!C{R['fx']}", "Peer 25th-75th percentile"),
     ("ff_yld", "Yield-implied (reference)", f"=C{R['y_dps']}/(C{R['y_req']}+0.01)/Inputs!C{R['fx']}", f"=C{R['y_hkd']}", f"=C{R['y_dps']}/(C{R['y_req']}-0.01)/Inputs!C{R['fx']}", "Required yield +1pp / base / -1pp"),
@@ -700,7 +769,7 @@ for i, dw in enumerate([-0.005, -0.0025, 0.0, 0.0025, 0.005]):
     rr = 5 + i if i != 2 else 6
 for i, dw in enumerate([-0.005, 0.0, 0.005]):
     pass
-waccs = [-0.005, -0.0025, 0.0, 0.0025, 0.005]
+waccs = [-0.015, -0.01, -0.005, 0.0, 0.005]
 for i, dw in enumerate(waccs):
     rr = 5 + i
     wsn[f"B{rr}"] = f"=Inputs!$C${R['wacc']}+({dw})"; wsn[f"B{rr}"].number_format = F_PCT; wsn[f"B{rr}"].font = BOLD
@@ -750,7 +819,17 @@ wsn["A31"] = "Input cells in this tab (blue) are the grid offsets only; all mode
 
 # fix football-field DCF references to the 0.5pp rows (row 5 = -0.5pp, row 9 = +0.5pp) at base g (column E)
 wv[f"B{R['ff_dcf']}"] = "=Sensitivity!E9"
-wv[f"D{R['ff_dcf']}"] = "=Sensitivity!E5"
+wv[f"D{R['ff_dcf']}"] = "=Sensitivity!E6"
+# implied-WACC helper grid: DCF value per H share at base terminal growth, WACC 3.00% to 8.00% in 0.05% steps
+wsn["A39"] = "Helper: DCF value per H share by WACC at base terminal growth (used to solve the implied WACC on the Valuation tab)"; wsn["A39"].font = BOLD
+wsn["B40"] = "WACC"; wsn["C40"] = "Value (HKD)"; wsn["B40"].font = BOLD; wsn["C40"].font = BOLD
+V = "Valuation!"
+for i in range(101):
+    rr = 41 + i
+    wsn[f"B{rr}"] = 0.03 + 0.0005 * i; wsn[f"B{rr}"].number_format = '0.00%'; wsn[f"B{rr}"].font = BLUE
+    wsn[f"C{rr}"] = (f"=(SUMPRODUCT({V}$C${R['d_fcff']}:$F${R['d_fcff']}/(1+B{rr})^{V}$C${R['d_t']}:$F${R['d_t']})+{V}$F${R['d_fcff']}*(1+Inputs!$C${R['g_dcf']})/(B{rr}-Inputs!$C${R['g_dcf']})/(1+B{rr})^4"
+                     f"+{V}$C${R['d_nd']}+{V}$C${R['d_nci']}+{V}$C${R['d_assoc']}+{V}$C${R['d_raise']})/{V}$C${R['d_sh']}/Inputs!$C${R['fx']}")
+    wsn[f"C{rr}"].number_format = F_PS2
 
 # =====================================================================================
 # SCENARIOS (snapshot)
@@ -841,6 +920,9 @@ srcs = [
     ("China National Nuclear Power FY25", "Apr 2026", "Soochow Securities / CNStock summaries (secondary)"),
     ("Share prices, 52-week ranges", "26-Nov-2026", "Interactive Brokers market data (HK realtime, A-shares delayed)"),
     ("FX HKD/CNY", "25-Nov-2026", "ECB reference rate via api.frankfurter.app"),
+    ("Jiangyin Sulong disposal: announcements", "27-Jun / 23-Aug-2024", "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0823/2024082301900.pdf"),
+    ("Longyuan results announcements FY2019-FY2023 (coal segment history)", "Mar 2020-Mar 2024", "HKEXnews, stock code 00916"),
+    ("Hong Kong and China Gas FY25 / 1H26 results", "20-Mar / 18-Aug-2026", "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0818/2026081800365.pdf"),
     ("Longyuan consensus estimates", "26-Nov-2026", "LinqAlpha export supplied by the reader (CSV); means of broker estimates, 14 EPS estimates for FY26-27"),
 ]
 for i, h in enumerate(["Document", "Date", "Location"]):
@@ -906,7 +988,7 @@ for c, m in zip("CDE", "FGH"):
 rr = r2 + 2
 legend = ["Colour code: blue = hardcoded input; black = formula; green = link to another tab; yellow fill = key lever; grey fill = pasted scenario snapshot.",
           "To run a scenario: change Inputs!C11 (1 Base, 2 Bull, 3 Bear). Everything else recalculates.",
-          "Tabs: Inputs > Operations > IS > BS > CF > Interim > Comps > Consensus > Valuation > Sensitivity > Scenarios > Checks > Sources.",
+          "Tabs: Inputs > Operations > IS > BS > CF > Interim > Comps > Consensus > Coal exit > Valuation > Sensitivity > Scenarios > Checks > Sources.",
           "Readiness: review-ready. Reported figures are from filings; prices are intraday 26-Nov-2026; Longyuan consensus is a LinqAlpha export supplied by the reader (26-Nov-2026) with no estimate dates; peers have no consensus, so peer multiples are on reported figures."]
 for k, t in enumerate(legend):
     wcv.cell(row=rr + k, column=1, value=t).font = GREY

@@ -36,6 +36,8 @@ peers = [
       eps25=4.14, eps1h25=2.23, eps1h26=2.37, dps25=3.20, bvps=110462/2526.451, gear=34.0, gdef="ND/total capital", src="FY25 results; 1H26 interim"),
  dict(name="Power Assets", tic="6 HK", grp="Defensive yield", px=66.65, pccy="HKD", rccy="HKD",
       eps25=2.93, eps1h25=1.43, eps1h26=None, dps25=2.82, bvps=103130/2134.261, gear=0.0, gdef="Net cash HK$42.5bn", src="FY25 results; 1H26 EPS distorted by UKPN disposal gain"),
+ dict(name="Hong Kong and China Gas", tic="3 HK", grp="Defensive yield", px=7.355, pccy="HKD", rccy="HKD",
+      eps25=0.305, eps1h25=0.159, eps1h26=0.195, dps25=0.35, bvps=60158.4/(3640.3/0.195), gear=43.0, gdef="ND/(ND+E)", src="FY25 results (20-Mar-2026); 1H26 interim (18-Aug-2026); price = IBKR 26-Nov-2026 close"),
 ]
 def to_px_ccy(v, rccy, pccy):
     if v is None: return None

@@ -82,7 +82,7 @@ sc_rows = [
     ["ROE 2028E", pc(S['1']['ROE 2028E']), pc(S['2']['ROE 2028E']), pc(S['3']['ROE 2028E'])],
     ["Net debt / EBITDA 2028E (x)", xx(S['1']['Net debt / EBITDA 2028E']), xx(S['2']['Net debt / EBITDA 2028E']), xx(S['3']['Net debt / EBITDA 2028E'])],
     ["P/B-ROE value (HK$)", f2(S['1']['P/B-ROE value per H share']), f2(S['2']['P/B-ROE value per H share']), f2(S['3']['P/B-ROE value per H share'])],
-    ["DCF value (HK$)", f2(S['1']['DCF value per H share']), f2(S['2']['DCF value per H share']), f2(S['3']['DCF value per H share'])],
+    ["DCF value, reference only (HK$)", f2(S['1']['DCF value per H share']), f2(S['2']['DCF value per H share']), f2(S['3']['DCF value per H share'])],
     ["Weighted value (HK$)", f2(S['1']['Weighted value per H share']), f2(S['2']['Weighted value per H share']), f2(S['3']['Weighted value per H share'])],
 ]
 TB("Scenario drivers and outputs", ["", "Base", "Bull", "Bear"], sc_rows, [46, 18, 18, 18], "Our estimates (Scenarios tab, model run with each case).", bold_rows=[17])
@@ -95,20 +95,20 @@ PB()
 # VALUATION
 # =====================================================================
 H1("Valuation")
-P(f"We set the target from four methods. The P/B-ROE method gets the most weight because book value and ROE are the most stable anchors for a regulated-style power company and are how the Hong Kong market prices the sector. The DCF captures the cash flow turn but is very sensitive to the discount rate at this level of debt. Peer multiples check both against what the market pays today. A yield-based value is shown as a reference for income buyers but not weighted.")
+P(f"We set the target from three methods: P/B against ROE ({pc(M['I.w_pb'],0)}), peer P/B ({pc(M['I.w_ppb'],0)}) and peer P/E ({pc(M['I.w_ppe'],0)}). P/B-ROE gets the most weight because book value and ROE are the most stable anchors for a regulated-style power company and are how the Hong Kong market prices the sector. Peer multiples check it against what the market pays today. We show a DCF and a yield-based value as references and give neither any weight. At a realistic cost of capital the DCF swings too far with small changes in inputs to anchor a target, as the DCF section shows.")
 TB("Valuation summary (HK$ per H share)", ["Method", "Value", "Weight", "Basis"], [
     ["P/B-ROE (Gordon growth)", f2(M["V.v_pb_hkd"]), pc(M["I.w_pb"], 0), f"Justified P/B {xx(M['V.v_pbfair'],2)} on 2027E BVPS RMB{M['V.v_bv27']:.2f}; ROE {pc(M['V.v_roes'])}, COE {pc(coe)}, g {pc(gpb)}"],
-    ["DCF (FCFF, 2027E-30E plus terminal)", f2(M["V.d_hkd"]), pc(M["I.w_dcf"], 0), f"WACC {pc(M['V.d_wacc'],2)}, terminal growth {pc(M['V.d_gt'])}; terminal value {pc(M['V.d_tvpct'],0)} of EV"],
     ["Peer P/B", f2(M["V.p_pb_hkd"]), pc(M["I.w_ppb"], 0), f"Median {xx(M['V.p_pbm'],2)} (HK-listed China renewables and IPPs) on end-2026E BVPS RMB{M['V.p_bv26']:.2f}"],
     ["Peer P/E", f2(M["V.p_pe_hkd"]), pc(M["I.w_ppe"], 0), f"Median LTM P/E {xx(M['V.p_pem'])} on FY26E EPS RMB{M['V.p_eps']:.3f}"],
     ["Weighted value", f2(M["V.pt_raw"]), "100%", ""],
     ["12-month target (rounded)", f"{pt:.2f}", "", f"Implies {xx(M['V.pt_pb'],2)} end-2026E book and {xx(M['V.pt_pe'])} 2027E EPS"],
-    ["Reference: yield-implied value", f2(M["V.y_hkd"]), "n/a", f"2027E DPS RMB{M['V.y_dps']:.3f} at a {pc(M['V.y_req'],0)} required gross yield"],
-], [26, 10, 9, 55], "Our estimates (Valuation tab).", align=["l", "r", "r", "l"], bold_rows=[5])
+    ["Reference: DCF (FCFF)", f2(M["V.d_hkd"]), "ref.", f"WACC {pc(M['V.d_wacc'],2)}, terminal growth {pc(M['V.d_gt'])}; the price implies a WACC of {pc(M['V.d_impl'],2)}"],
+    ["Reference: yield-implied value", f2(M["V.y_hkd"]), "ref.", f"2027E DPS RMB{M['V.y_dps']:.3f} at a {pc(M['V.y_req'],0)} required gross yield"],
+], [26, 10, 9, 55], "Our estimates (Valuation tab).", align=["l", "r", "r", "l"], bold_rows=[4])
 H2("P/B and ROE")
 P(f"Our cost of equity is {pc(coe)}: a {pc(M['I.rf'])} risk-free rate (we use HKD and USD long rates because H-share buyers price off them), a beta of {M['I.beta']:.2f} and a {pc(M['I.erp'])} equity risk premium. All three are assumptions and the grid below shows how much they matter. With sustainable ROE of {pc(M['V.v_roes'])} (the average of 2027E and 2028E) and 2% long-run growth, the justified P/B is {xx(M['V.v_pbfair'],2)}. Applied to end-2027E book value of RMB{M['V.v_bv27']:.2f}, that gives RMB{M['V.v_pb_rmb']:.2f}, or HK${M['V.v_pb_hkd']:.2f}. Each percentage point of ROE is worth about HK$1.6 per share, and each point of cost of equity HK$0.7 to HK$1.0.")
 CH("chart_19_pb_roe_sensitivity.png", "Figure 18: P/B-ROE value by cost of equity and sustainable ROE")
-H2("Discounted cash flow")
+H2("Discounted cash flow (reference only)")
 dn = M["V.d_nopat_row"]; dd = M["V.d_da_row"]; dc = M["V.d_capex_row"]; dw = M["V.d_wc_row"]; df = M["V.d_fcff_row"]
 TB("FCFF and equity bridge (RMB m)", ["", "2027E", "2028E", "2029E", "2030E"], [
     ["EBIT after tax"] + [f0(v) for v in dn], ["Add D&A and impairment"] + [f0(v) for v in dd], ["Less capex"] + [f0(v) for v in dc],
@@ -117,12 +117,15 @@ TB("FCFF and equity bridge (RMB m)", ["", "2027E", "2028E", "2029E", "2030E"], [
     ["Less net debt incl. leases (end-2026E)", f0(M["V.d_nd"]), "", "", ""], ["Less non-controlling interests (book)", f0(M["V.d_nci"]), "", "", ""],
     ["Add associates (book) and placement proceeds", f0(M["V.d_assoc"] + M["V.d_raise"]), "", "", ""], ["Equity value", f0(M["V.d_eq"]), "", "", ""],
     ["Per share (RMB / HK$)", f"{M['V.d_rmb']:.2f} / {M['V.d_hkd']:.2f}", "", "", ""],
-], [40, 15, 15, 15, 15], "Our estimates. WACC uses a 60% debt weight, 2.15% pre-tax cost of debt and 23% tax.", bold_rows=[4, 11])
-P(f"WACC is {pc(M['V.d_wacc'],2)}, low because 60% of the capital is debt costing about 2.15% before tax. The terminal value is {pc(M['V.d_tvpct'],0)} of enterprise value, and the equity is only about a fifth of enterprise value, so small changes in WACC or terminal growth swing the result a long way: from HK$2.09 to HK$9.90 for plus or minus 0.5 percentage points of WACC, so we hold the DCF to 30% of the weight.")
-CH("chart_18_dcf_sensitivity.png", "Figure 19: DCF value per H share by WACC and terminal growth")
+], [40, 15, 15, 15, 15], f"Our estimates. WACC {pc(M['V.d_wacc'],2)}: 50% equity at {pc(coe)} and 50% debt at {pc(M['I.kd'])} before 23% tax.", bold_rows=[4, 11])
+roic27 = M["V.d_nopat_row"][0] / (g("BS.nd", "2026E") + g("BS.se", "2026E") + g("BS.nci", "2026E"))
+roic28 = M["V.d_nopat_row"][1] / (g("BS.nd", "2027E") + g("BS.se", "2027E") + g("BS.nci", "2027E"))
+P(f"We use a WACC of {pc(M['V.d_wacc'],1)}: an {pc(coe)} cost of equity and a {pc(M['I.kd'])} pre-tax cost of debt (our {pc(M['I.rf'])} risk-free rate plus 100 basis points), weighted 50:50. Longyuan actually borrows onshore at about 2.2%, but that rate reflects RMB interest rates, which our HKD-based cost of equity does not use; pricing both off the same base rate keeps them consistent. The 50% debt weight is close to the 54% of peers such as CR Power and Jingneng.")
+P(f"At {pc(M['V.d_wacc'],1)} the DCF gives a negative equity value: enterprise value of {bn(M['V.d_ev'],0)} against {bn(-M['V.d_nd'],0)} of net debt at end-2026E and {bn(-M['V.d_nci'],0)} of minority interests, or minus HK${-M['V.d_hkd']:.2f} per share. The negative value comes from low returns: our after-tax return on invested capital (operating profit after tax over net debt plus total equity) is {pc(roic27)} in 2027E and {pc(roic28)} in 2028E, about half the cost of capital, so on a cash-flow basis new investment does not earn its keep. The DCF value turns positive only at a WACC of {pc(M['V.d_zero'],2)} or less with 1% terminal growth, and the current H-share price is matched at a WACC of {pc(M['V.d_impl'],2)}. In our reading the market prices Longyuan on book value and dividends, and discounted cash flow cannot support today's price at a cost of capital we consider realistic, so the DCF carries no weight. It does show how exposed the equity is to the cost of money: higher rates would raise both the discount rate and the interest bill on RMB150bn of debt.")
+CH("chart_18_dcf_sensitivity.png", "Figure 19: DCF value per H share by WACC and terminal growth (reference only)")
 H2("Peer multiples and the yield check")
 P(f"The median HK-listed China renewable and IPP trades at {xx(M['V.p_pbm'],2)} latest book and {xx(M['V.p_pem'])} LTM earnings. On Longyuan's end-2026E book that gives HK${M['V.p_pb_hkd']:.2f}, and on FY26E EPS HK${M['V.p_pe_hkd']:.2f}. The P/E value is lower because, in our view, Longyuan's 2026 earnings are further below trend than most peers' LTM earnings. For an income buyer who wants a 5% gross yield, the 2027E dividend of RMB{M['V.y_dps']:.3f} supports only HK${M['V.y_hkd']:.2f}, well below the share price, so today's price rests on recovery and book value.")
-CH("chart_20_football_field.png", "Figure 20: Most methods cluster around the current price")
+CH("chart_20_football_field.png", "Figure 20: The weighted methods cluster around the current price; the DCF sits well below it")
 H2("Target and rating")
 P(f"The weighted value is HK${M['V.pt_raw']:.2f}, which we round to a 12-month target of HK${pt:.2f}. That implies {xx(M['V.pt_pb'],2)} end-2026E book and {xx(M['V.pt_pe'])} 2027E earnings. With a {pc(M['V.pt_yld'])} prospective yield, the expected total return is {pc(tsr)}, inside our Hold band. The rating would move to Buy if the price fell below about HK${buy_below:.2f} with the target unchanged, or if a higher payout or a firmer tariff outlook lifted the target above about HK$5.90.")
 PB()
@@ -131,7 +134,7 @@ PB()
 # COMPS
 # =====================================================================
 H1("Comparable companies")
-P("The peer group covers the listed Chinese power companies an investor in Longyuan would weigh against it, plus the two large Hong Kong utilities as a benchmark for defensive income. P/E and yields use reported FY25 figures and each company's last two reported halves for LTM; consensus covers Longyuan only in this report, so peer multiples stay on reported figures. Book values exclude perpetual securities where companies book them inside shareholders' equity.")
+P("The peer group covers the listed Chinese power companies an investor in Longyuan would weigh against it, plus three Hong Kong utilities (CLP, Power Assets and Hong Kong and China Gas) as a benchmark for defensive income. P/E and yields use reported FY25 figures and each company's last two reported halves for LTM; consensus covers Longyuan only in this report, so peer multiples stay on reported figures. Book values exclude perpetual securities where companies book them inside shareholders' equity.")
 crow = []
 for r in M["COMPS"]:
     crow.append([r[0], r[1], f"{r[3]:.3f}" if r[3] < 10 else f"{r[3]:.2f}", fmt_or(r[15], xx), fmt_or(r[16], xx), fmt_or(r[17], pc), fmt_or(r[18], lambda v: pc(v, 0)),
@@ -142,7 +145,7 @@ for s in stats:
 TB("Comparable companies (prices 26-Nov-2026)", ["Company", "Ticker", "Price", "P/E FY25", "P/E LTM", "Yield", "Payout", "1H26 EPS y/y", "P/B", "Gearing"], crow,
    [24, 10, 7, 8, 8, 7, 7, 9, 7, 8], "IBKR (A-shares delayed); FY25 results and 1H26 interim announcements on HKEXnews; Yangtze, Three Gorges Renewables and CNNP from secondary summaries. Gearing definitions differ: ND/(ND+E) for most; liabilities/assets for Huaneng and Concord; Power Assets is net cash. 'n.m.' = negative LTM EPS.", font=7)
 CH("chart_15_peer_pb.png", "Figure 21: Price to book across the peer group")
-P("Renewable pure plays are cheapest on book (Datang Renewable 0.26x, Concord 0.22x, Jingneng 0.33x, Xinyi Energy 0.40x) because their profits are falling fastest. We think the market also doubts their book values after recent impairments. The thermal-heavy IPPs trade higher (CR Power 0.84x, Huaneng 1.20x); lower coal costs lifted their 2025 profits, and Huaneng's attributable profit rose 43% that year. The defensive group trades at 1.2-1.8x book and 15-23x earnings for yields of 3-4%, which is what investors pay for earnings that are still growing. Longyuan, at 0.49x book and 10.3x LTM earnings, is priced between the renewable pure plays and the IPPs. That matches its position: a stronger balance sheet and better sites than the small renewables, without the thermal cash flows of the IPPs.")
+P("Renewable pure plays are cheapest on book (Datang Renewable 0.26x, Concord 0.22x, Jingneng 0.33x, Xinyi Energy 0.40x) because their profits are falling fastest. We think the market also doubts their book values after recent impairments. The thermal-heavy IPPs trade higher (CR Power 0.84x, Huaneng 1.20x); lower coal costs lifted their 2025 profits, and Huaneng's attributable profit rose 43% that year. The defensive group trades at 1.2-2.3x book and 15-24x FY25 earnings for yields of 2-5%, which is what investors pay for earnings that are still growing; Hong Kong and China Gas is at the top of both ranges. Longyuan, at 0.49x book and 10.3x LTM earnings, is priced between the renewable pure plays and the IPPs. That matches its position: a stronger balance sheet and better sites than the small renewables, without the thermal cash flows of the IPPs.")
 P(f"Longyuan's A shares trade at RMB{M['I.px_a']:.2f}, {pc(ah,0)} above the H shares after currency conversion. The gap is wide even by A/H standards, and it explains why the company is raising equity in Shenzhen: RMB5bn at the H-share price would take about 1.1bn new shares, against about 435m at our assumed A-share issue price. For an H-share buyer, the discount is a source of potential return only if something forces the gap to close, such as a buyback, a privatisation of the H shares or Southbound buying. We have no evidence of any of these and do not include them in our target.")
 PB()
 
@@ -257,6 +260,10 @@ src = [
     ["Huadian Power International FY25 / 1H26", "26-Mar / 27-Aug-2026", "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0827/2026082700682.pdf"],
     ["CGN Power FY25 / 1H26", "25-Mar / 25-Aug-2026", "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0825/2026082500979.pdf"],
     ["CLP Holdings FY25 / 1H26", "26-Feb / 6-Aug-2026", "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0806/2026080600235.pdf"],
+    ["Hong Kong and China Gas FY25 / 1H26 (price: 26-Nov-2026 close)", "20-Mar / 18-Aug-2026", "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0818/2026081800365.pdf"],
+    ["Jiangyin Sulong disposal: tender announcement", "27-Jun-2024", "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0627/2024062701402.pdf"],
+    ["Jiangyin Sulong disposal: result of tender", "23-Aug-2024", "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0823/2024082301900.pdf"],
+    ["Longyuan results announcements FY2019-FY2023 (coal segment history)", "Mar 2020 to Mar 2024", "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0327/2024032701741.pdf"],
     ["Power Assets FY25 / 1H26", "18-Mar / 12-Aug-2026", "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0812/2026081200404.pdf"],
     ["China Yangtze Power FY25 annual report (LSE RNS)", "Apr-2026", "https://www.londonstockexchange.com/news-article/CYPC/2025-annual-report/17571749"],
     ["Yangtze Power 1H26 (secondary summary)", "Sep-2026", "https://m.gelonghui.com/news/5306928"],
