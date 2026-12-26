@@ -1,6 +1,6 @@
 ---
 name: idea-generation
-description: Systematic stock screening and investment idea sourcing. Combines quantitative screens, thematic research, and pattern recognition to surface new long and short ideas. Use when looking for new ideas, running screens, or conducting thematic sweeps. Triggers on "idea generation", "stock screen", "find ideas", "what looks interesting", "screen for", "new ideas", or "pitch me something".
+description: Systematic stock screening and investment idea sourcing. Combines quantitative screens, thematic research, and pattern recognition to surface new long and short ideas. Use when looking for new ideas, running screens, conducting thematic sweeps, or testing whether an acquisitive company's growth is organic or bought. Triggers on "idea generation", "stock screen", "find ideas", "what looks interesting", "screen for", "new ideas", "serial acquirers", "roll-ups", or "pitch me something".
 ---
 
 # Idea Generation
@@ -15,7 +15,7 @@ Ask the user for parameters:
 - **Direction**: Long ideas, short ideas, or both
 - **Market cap**: Large, mid, small, micro
 - **Sector**: Specific sector or cross-sector
-- **Style**: Value, growth, quality, special situation, event-driven
+- **Style**: Value, growth, quality, serial acquirer, special situation, event-driven
 - **Geography**: US, international, global
 - **Theme**: Any specific thematic angle (AI, reshoring, aging demographics, etc.)
 
@@ -46,6 +46,17 @@ Run screens based on the style:
 - Low debt/equity
 - High free cash flow conversion
 - Insider ownership >5%
+
+**Serial Acquirer Screen**
+
+Read `references/serial-acquirer.md` first. It has the definitions, formulas, gates and a worked example.
+- Three or more acquisitions in the last three fiscal years, or more than half of LTM revenue growth from acquisitions
+- Organic growth at or above 0% in the latest reported period
+- Operating cash flow after tax at least 80% of same-period EBITA
+- Acquisitions funded from the company's own cash after dividends, interest, leases, capex and employee share purchases
+- Purchase multiple, including the maximum earn-out, below the company's own multiple on the same measure
+- Rank on the flat case: 0% organic growth, self-funded deals only, exit at the trough multiple
+- List any company in a live takeover situation separately, unranked
 
 **Short Screen**
 - Declining revenue or decelerating growth
